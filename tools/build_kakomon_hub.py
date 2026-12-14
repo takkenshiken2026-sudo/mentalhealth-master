@@ -125,7 +125,7 @@ def _faq() -> list[tuple[str, str]]:
         ),
         (
             "過去問をPDFでダウンロードしたり印刷したりできますか？",
-            "II種・III種は、分野ごとのサンプルを印刷・PDF保存できるページを用意しています（ブラウザの印刷機能で「PDFとして保存」）。"
+            "I種・II種・III種とも、印刷・PDF保存できるページを用意しています（ブラウザの印刷機能で「PDFとして保存」）。"
             "全問はWeb上で解説付きで解けます。",
         ),
     ]
@@ -136,14 +136,14 @@ def build_page() -> str:
     up = "../../"
     n_line = _count_rows(ROOT / "data" / "past_questions.csv")
     n_self = _count_rows(ROOT / "grades" / "self" / "data" / "past_questions.csv")
-    n_master_practice = _count_rows(ROOT / "grades" / "master" / "data" / "practice_questions.csv")
+    n_master = _count_rows(ROOT / "grades" / "master" / "data" / "past_questions.csv")
 
     title = (
-        f"メンタルヘルス・マネジメント検定の過去問まとめ【2種{n_line}問・3種{n_self}問／Web無料・解説付き】"
+        f"メンタルヘルス・マネジメント検定の過去問まとめ【1種{n_master}問・2種{n_line}問・3種{n_self}問／Web無料・解説付き】"
         f"｜{brand_title_suffix()}"
     )
     desc = (
-        f"メンタルヘルス・マネジメント検定の過去問を、コース別（2種{n_line}問・3種{n_self}問）にWeb無料・解説付きで解けます。"
+        f"メンタルヘルス・マネジメント検定の過去問を、コース別（1種{n_master}問・2種{n_line}問・3種{n_self}問）にWeb無料・解説付きで解けます。"
         "公式は過去問題集を発行していないため、過去問の入手方法、1種・2種・3種の違い（対象・合格基準・合格率）、"
         "過去問の効果的な使い方もまとめました。"
     )
@@ -154,7 +154,8 @@ def build_page() -> str:
     print_line = e(rel_href(rel, "q/print/index.html"))
     q_self = e(_abs("self/q/index.html"))
     print_self = e(_abs("self/q/print/index.html"))
-    q_master = e(_abs("master/q/practice/index.html"))
+    print_master = e(_abs("master/q/print/index.html"))
+    q_master = e(_abs("master/q/index.html"))
 
     def art(slug: str) -> str:
         return e(rel_href(rel, f"articles/{slug}/index.html"))
@@ -177,9 +178,10 @@ def build_page() -> str:
     </li>
     <li>
       <a class="kk-card" href="{q_master}">
-        <span class="kk-card-title">I種（1種・マスターコース）の実践演習 {n_master_practice}問 →</span>
-        <span class="kk-card-sub">人事労務担当・経営幹部向け。過去問は未収録のため、本番の選択問題を想定した実践演習で対策できます（I種は論述問題もあります）。</span>
+        <span class="kk-card-title">I種（1種・マスターコース）の過去問 {n_master}問 →</span>
+        <span class="kk-card-sub">人事労務担当・経営幹部向け。選択問題の過去問を解説付きで解けます（I種は論述問題もあります）。</span>
       </a>
+      <p class="kk-card-extra"><a href="{print_master}">I種の過去問を印刷・PDF保存</a></p>
     </li>
   </ul>"""
 
@@ -250,7 +252,7 @@ def build_page() -> str:
   {crumb}
   <h1>メンタルヘルス・マネジメント検定の過去問（I種・II種・III種）</h1>
   <div class="kk-body site-prose">
-  <p class="kk-lead">メンタルヘルス・マネジメント検定（メンタルヘルスマネジメント検定）の過去問は、このサイトでII種（2種）{n_line}問・III種（3種）{n_self}問をWeb上で無料で解けます。全問に正解と解説が付いていて、スマホ・PCのブラウザからそのまま学習できます。I種（1種）は過去問が未収録のため、実践演習{n_master_practice}問で対策できます。</p>
+  <p class="kk-lead">メンタルヘルス・マネジメント検定（メンタルヘルスマネジメント検定）の過去問は、このサイトでI種（1種）{n_master}問・II種（2種）{n_line}問・III種（3種）{n_self}問をWeb上で無料で解けます。全問に正解と解説が付いていて、スマホ・PCのブラウザからそのまま学習できます。</p>
   <p class="kk-note">{e(COMPOSITION_NOTE)}主催の大阪商工会議所は過去問題集を発行していません。</p>
   <p class="kk-src">更新日：{UPDATED}</p>
 
@@ -262,7 +264,7 @@ def build_page() -> str:
     <li><strong>主催者が発行する過去問題集はありません。</strong>主催の大阪商工会議所は「過去問題集は発行しておりません」と公式サイトで案内しています。</li>
     <li><strong>模範解答は公式サイトで公開。</strong>各回の選択問題の模範解答（正解番号）が、合格率などの試験結果と一緒にPDF・画像で公開されています（問題文はありません）。</li>
     <li><strong>市販の過去問題集。</strong>本試験の問題を年度ごとにまとめて解きたい場合は、出版社から出ている過去問題集を使います。</li>
-    <li><strong>Webで無料で解くなら本サイト。</strong>II種・III種の過去問を分野別に解け、間違えた問題だけを解き直すこともできます。</li>
+    <li><strong>Webで無料で解くなら本サイト。</strong>I種・II種・III種の過去問を分野別に解け、間違えた問題だけを解き直すこともできます。</li>
   </ul>
 
   <h2>I種・II種・III種の違い</h2>
@@ -279,7 +281,7 @@ def build_page() -> str:
   <p>詳しくは<a href="{art('past-questions-by-field')}">II種の過去問の分野別の使い方</a>、<a href="{art('review-and-weak-points')}">復習と弱点の見直し方</a>、<a href="{art('pass-score')}">合格点（70点）の考え方</a>を参照してください。</p>
 
   <h2>PDF・印刷で解きたい場合</h2>
-  <p>紙で解きたい場合は、<a href="{print_line}">II種の印刷・PDF保存ページ</a>・<a href="{print_self}">III種の印刷・PDF保存ページ</a>から、分野ごとのサンプル（問題編と解答編）を印刷できます。ブラウザの印刷画面で「PDFとして保存」を選ぶとPDFファイルになります。</p>
+  <p>紙で解きたい場合は、<a href="{print_line}">II種の印刷・PDF保存ページ</a>・<a href="{print_self}">III種の印刷・PDF保存ページ</a>・<a href="{print_master}">I種の印刷・PDF保存ページ</a>から、分野ごとのサンプル（問題編と解答編）を印刷できます。ブラウザの印刷画面で「PDFとして保存」を選ぶとPDFファイルになります。</p>
 
   <h2>メンタルヘルス・マネジメント検定の過去問 よくある質問</h2>
   <div class="kk-faq">{faq_html}</div>

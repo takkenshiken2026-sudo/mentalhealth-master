@@ -179,6 +179,19 @@ def load_practice_rows() -> list[dict]:
     return list(csv.DictReader(PRACTICE_CSV.read_text(encoding="utf-8-sig").splitlines()))
 
 
+def practice_mostly_in_past(practice_rows: list[dict], threshold: float = 0.9) -> bool:
+    """実践演習の問題文の threshold 以上が過去問 CSV にもあるか（一覧の重複判定）。"""
+    past_csv = ROOT / "data" / "past_questions.csv"
+    if not practice_rows or not past_csv.is_file():
+        return False
+    past_stems = {
+        norm(r.get("stem"))
+        for r in csv.DictReader(past_csv.read_text(encoding="utf-8-sig").splitlines())
+    }
+    hit = sum(1 for r in practice_rows if norm(r.get("stem")) in past_stems)
+    return hit / len(practice_rows) >= threshold
+
+
 def load_ichimon_rows() -> list[dict]:
     if not ICHIMON_CSV.is_file():
         return []
@@ -733,6 +746,7 @@ def build_mode_index(
     pages: list[dict],
     base_url: str,
     rel_path: Path,
+    indexable: bool = True,
 ) -> str:
     """実践演習 / 一問一答の一覧（過去問 q/index.html と同型 UI）。"""
     cfg = {**INDEX_CONFIG[mode], "categoryOrder": category_order()}
@@ -838,7 +852,7 @@ def build_mode_index(
 <meta name="description" content="{html.escape(desc)}">
 <meta property="og:title" content="{html.escape(page_title)}">
 <meta property="og:description" content="{html.escape(desc)}">
-{ROBOTS_INDEX_FOLLOW}
+{ROBOTS_INDEX_FOLLOW if indexable else ROBOTS_NOINDEX_FOLLOW}
 <link rel="canonical" href="{html.escape(public_url(base_url, canonical_rel))}">
 {HEAD_FONTS}
 <link rel="stylesheet" href="../../site-pages.css?v={Q_INDEX_CSS_VER}">
@@ -1084,6 +1098,8 @@ def main() -> int:
                 pages=practice_pages,
                 base_url=base,
                 rel_path=Path("q/practice/index.html"),
+                # 実践演習の大半が過去問と同じ問題なら、一覧は過去問一覧の重複なので検索に出さない。
+                indexable=not practice_mostly_in_past(practice_rows_valid),
             ),
             encoding="utf-8",
         )

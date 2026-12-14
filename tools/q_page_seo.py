@@ -10,7 +10,8 @@ from tools.build_past_question_pages import meta_description
 from tools.site_config import CONFIG, brand_name, brand_title_suffix, exam_name, static_question_modes
 
 # 過去問の構成（運営方針 2026-12）。題名・見出しの「過去問」は残し、本文で構成を明記して誤認を避ける。
-PAST_COMPOSITION_NOTE = (
+# 種ごとに構成が違う場合は site-config.json の pastCompositionNote で上書きする（I種は再現問題のみ）。
+PAST_COMPOSITION_NOTE = str(CONFIG.get("pastCompositionNote") or "").strip() or (
     "問題は、本試験の過去問の一部と、過去問の出題形式・出題範囲を再現した問題で構成しています。"
 )
 
