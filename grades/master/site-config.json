@@ -4,6 +4,7 @@
   "brandMark": "M1",
   "examName": "メンタルヘルス・マネジメント検定I種",
   "examGrade": "I種",
+  "pastCompositionNote": "問題は、本試験の過去問の出題形式・出題範囲を再現した問題で構成しています。",
   "basePath": "/master",
   "siteOrigin": "https://mentalhealth-master.jp",
   "contactUrl": "https://forms.gle/N4ZcNRjLyxRbSwsv5",
