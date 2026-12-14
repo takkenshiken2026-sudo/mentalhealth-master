@@ -253,6 +253,15 @@ def past_year_display(year: int, wareki: str = "") -> str:
     return f"{year}年"
 
 
+# 年度の代わりに入っている区分名。見出し・題名では表示しない（全問同じで情報にならないため）。
+_PAST_YEAR_LABELS_HIDDEN = frozenset({"演習"})
+
+
+def _past_year_prefix(year: int, year_label: str) -> str:
+    yl = (year_label or "").strip() or past_year_display(year)
+    return "" if yl in _PAST_YEAR_LABELS_HIDDEN else f"{yl} "
+
+
 def question_h1(
     mode: str,
     *,
@@ -261,13 +270,16 @@ def question_h1(
     question_id: str = "",
     category: str = "",
     year_label: str = "",
+    topic: str = "",
 ) -> str:
-    """各問ページの H1（試験名＋モード＋識別子＋分野）。"""
+    """各問ページの H1（試験名＋モード＋識別子＋論点名、論点名が無ければ分野）。"""
     ex = exam_name()
     label = MODE_LABEL[mode]
     if mode == "past":
-        yl = (year_label or "").strip() or past_year_display(year)
-        return f"{ex} {label} {yl} 第{qno}問（{category}）"
+        yp = _past_year_prefix(year, year_label)
+        if topic:
+            return f"{ex} {label} {yp}第{qno}問：{topic}"
+        return f"{ex} {label} {yp}第{qno}問（{category}）"
     if mode == "practice":
         return f"{ex} {label} 第{qno}問（{category}）"
     return f"{ex} {label} {question_id}（{category}）"
@@ -281,8 +293,17 @@ def question_page_title(
     question_id: str = "",
     category: str = "",
     year_label: str = "",
+    topic: str = "",
 ) -> str:
-    """各問ページの <title>。"""
+    """各問ページの <title>。
+
+    過去問は論点名を先頭に置く（論点名で探す人に一致させるため。「過去問」は必ず残す）。
+    """
+    if mode == "past" and topic:
+        from tools.q_index_policy import title_topic
+
+        yp = _past_year_prefix(year, year_label)
+        return f"{title_topic(topic)}｜{exam_name()} {MODE_LABEL[mode]} {yp}第{qno}問｜{brand_title_suffix()}"
     return (
         f"{question_h1(mode, year=year, qno=qno, question_id=question_id, category=category, year_label=year_label)}"
         f"｜{brand_name()}"
@@ -301,8 +322,7 @@ def question_meta_headline(
     ex = exam_name()
     label = MODE_LABEL[mode]
     if mode == "past":
-        yl = (year_label or "").strip() or past_year_display(year)
-        return f"{ex}の{label} {yl} 第{qno}問"
+        return f"{ex}の{label} {_past_year_prefix(year, year_label)}第{qno}問"
     if mode == "practice":
         return f"{ex}の{label} 第{qno}問"
     return f"{ex}の{label} {question_id}"
