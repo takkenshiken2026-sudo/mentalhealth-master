@@ -27,12 +27,18 @@
 <meta property="og:description" content="メンタルヘルス・マネジメント検定II種の実践演習310問・一問一答1,200問を全問解説付きでWeb無料公開。過去問300問も分野別に解けます。スマホ・PCのブラウザですぐ学習できます。">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:site_name" content="メンタルヘルス二種マスター（メンタルヘルス・マネジメント検定II種）">
+<meta property="og:image" content="https://mentalhealth-master.jp/assets/brand/og-image.png">
+<meta property="og:image:secure_url" content="https://mentalhealth-master.jp/assets/brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="メンタルヘルス二種マスター｜メンタルヘルス・マネジメント検定II種 無料学習プラットフォーム">
 <meta name="twitter:description" content="メンタルヘルス・マネジメント検定II種の実践演習310問・一問一答1,200問を全問解説付きでWeb無料公開。過去問300問も分野別に解けます。スマホ・PCのブラウザですぐ学習できます。">
 <meta name="twitter:image:alt" content="メンタルヘルス二種マスター｜メンタルヘルス・マネジメント検定II種 無料学習プラットフォーム">
+<meta name="twitter:image" content="https://mentalhealth-master.jp/assets/brand/og-image.png">
 
 <!-- Schema.org 構造化データ -->
 <script type="application/ld+json">
@@ -84,21 +90,11 @@
       "inLanguage": "ja",
       "educationalLevel": "Professional",
       "teaches": "メンタルヘルス・マネジメント検定II種",
-      "offers": [
-        {
-          "@type": "Offer",
-          "name": "無料プラン",
-          "price": "0",
-          "priceCurrency": "JPY"
-        },
-        {
-          "@type": "Offer",
-          "name": "プレミアムプラン",
-          "price": "980",
-          "priceCurrency": "JPY",
-          "billingDuration": "P1M"
-        }
-      ]
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      }
     },
     {
       "@type": "BreadcrumbList",
@@ -129,8 +125,10 @@
 <!--/INDEX_SEO_HEAD--><meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- 字体は表示を止めずに読み込む（読み込み前は端末の字体で表示）。JetBrains Mono は未使用のため外した -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root {
   --bg:    #ffffff;
@@ -252,7 +250,7 @@ body{font-family:var(--font);font-size:var(--fs-body);background:#f0f0f1;color:v
 .auth-wrap{width:100%;max-width:380px;padding:0 20px}
 .auth-logo{text-align:center;margin-bottom:32px}
 .auth-logo-mark{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;background:var(--ink);font-size:16px;font-weight:700;color:var(--bg2);margin-bottom:14px;font-family:var(--font);letter-spacing:.02em}
-.auth-logo h1{font-size:24px;font-weight:700;letter-spacing:-0.02em;font-family:var(--font)}
+.auth-logo h1,.auth-logo .auth-logo-title{font-size:24px;font-weight:700;letter-spacing:-0.02em;font-family:var(--font)}
 .auth-logo p{font-size:14px;color:var(--text2);margin-top:5px;letter-spacing:.02em}
 .auth-logo-fullname{font-size:13px!important;color:var(--text2)!important;margin-top:4px!important;font-weight:600!important;letter-spacing:.02em!important}
 .auth-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);padding:28px;box-shadow:var(--sh2)}
@@ -1584,7 +1582,7 @@ body.is-solving .site-footer{display:none!important}
     <button onclick="closeLoginModal()" style="position:absolute;top:-12px;right:20px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--text2)">✕</button>
     <div class="auth-logo">
       <div class="auth-logo-mark" title="メンタルヘルス二種マスター">M</div>
-      <h1>メンタルヘルス二種マスター</h1>
+      <p class="auth-logo-title">メンタルヘルス二種マスター</p>
       <p class="auth-logo-fullname">メンタルヘルス・マネジメント検定II種対策サイト</p>
       <p>合格を科学する学習プラットフォーム</p>
     </div>
@@ -1598,7 +1596,7 @@ body.is-solving .site-footer{display:none!important}
         <div class="form-group"><label class="form-label">パスワード</label><input class="form-input" id="login-pw" type="password" placeholder="••••••••"></div>
         <div class="auth-err" id="login-err"></div>
         <button class="btn-auth" onclick="doLogin()">ログイン</button>
-        <div class="auth-demo" style="margin-top:10px"><a onclick="sendPasswordReset()">パスワードを忘れた方はこちら</a></div>
+        <div class="auth-demo" style="margin-top:10px"><a href="#" onclick="event.preventDefault();sendPasswordReset()">パスワードを忘れた方はこちら</a></div>
       </div>
       <div id="auth-register" style="display:none">
         <div class="form-group"><label class="form-label">お名前</label><input class="form-input" id="reg-name" type="text" placeholder="田中 太郎"></div>
@@ -1618,8 +1616,6 @@ body.is-solving .site-footer{display:none!important}
 
 <!-- APP -->
 <div id="app">
-  <!-- 常設h1：クローラーが常に読める唯一のh1。JS側で現在ページ名に動的更新 -->
-  <h1 id="doc-main-h1" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">メンタルヘルス・マネジメント検定II種の無料問題集【実践演習310問・一問一答1,200問】｜メンタルヘルス二種マスター</h1>
   <!-- TOP NAV -->
   <nav class="topnav">
     <div class="topnav-inner">
@@ -1734,11 +1730,11 @@ body.is-solving .site-footer{display:none!important}
       <nav class="breadcrumb" aria-label="パンくずリスト">
         <ol class="breadcrumb-list">
           <li class="breadcrumb-item"><a href="/" onclick="event.preventDefault();gotoPage('quiz-start')" title="トップ">トップ</a></li>
-          <li class="breadcrumb-item breadcrumb-current" aria-current="page">「メンタルヘルス・マネジメント検定II種」の問題を解く</li>
+          <li class="breadcrumb-item breadcrumb-current" aria-current="page">メンタルヘルス・マネジメント検定II種の無料問題集</li>
         </ol>
       </nav>
       <p style="margin:0 0 9px"><span class="exam-ready-tag" style="display:inline-block;padding:4px 12px;border-radius:6px;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;letter-spacing:.03em;line-height:1.5;white-space:nowrap">2027年版対応</span></p>
-      <h2 class="page-title">「メンタルヘルス・マネジメント検定II種」の問題を解く</h2>
+      <h1 class="page-title">メンタルヘルス・マネジメント検定II種の無料問題集</h1>
       <div class="page-sub">学習目的に合わせてモードを選んでください</div>
       <p class="site-notice-line" style="margin:6px 0 0;font-size:.8rem;line-height:1.6;color:var(--text2)"><strong style="color:var(--accent)"><svg class="notice-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>お知らせ</strong>（2026年11月24日）実践演習と一問一答の問題・解説をリニューアルしました。</p>
       <!--COURSE_SWITCH_START--><nav class="course-switch" aria-label="対策する級（コース）を切り替える" style="display:flex;margin:14px 0 8px;border:1px solid var(--accent);border-radius:10px;overflow:hidden"><a class="course-switch-pill" href="https://mentalhealth-master.jp/self/" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;text-decoration:none;line-height:1.25;text-align:center;background:var(--bg);color:var(--accent)"><span style="font-weight:700;font-size:.9rem">III種</span><span style="font-size:.7rem;opacity:.85">セルフケアコース</span></a><span class="course-switch-pill course-switch-pill--current" aria-current="page" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;text-decoration:none;line-height:1.25;text-align:center;border-left:1px solid var(--accent);background:var(--accent);color:#fff"><span style="font-weight:700;font-size:.9rem">II種</span><span style="font-size:.7rem;opacity:.85">ラインケアコース</span></span><a class="course-switch-pill" href="https://mentalhealth-master.jp/master/" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;text-decoration:none;line-height:1.25;text-align:center;border-left:1px solid var(--accent);background:var(--bg);color:var(--accent)"><span style="font-weight:700;font-size:.9rem">I種</span><span style="font-size:.7rem;opacity:.85">マスターコース</span></a></nav><!--COURSE_SWITCH_END-->
@@ -2099,15 +2095,15 @@ body.is-solving .site-footer{display:none!important}
     <!--INDEX_NOSCRIPT-->
     <noscript>
       <div style="max-width:860px;margin:40px auto;padding:0 20px;font-family:sans-serif;line-height:1.8">
-        <h1>メンタルヘルス二種マスター｜メンタルヘルス・マネジメント検定II種 無料学習プラットフォーム</h1>
+        <h2>メンタルヘルス二種マスター｜メンタルヘルス・マネジメント検定II種 無料学習プラットフォーム</h2>
         <p>メンタルヘルス・マネジメント検定II種の合格を目指す無料の学習プラットフォームです。本サービスをご利用いただくにはJavaScriptを有効にしてください。</p>
-        <h2>主な機能</h2>
+        <h3>主な機能</h3>
         <ul>
           <li><strong>過去問演習</strong>：年度別・科目別に絞り込んで効率的に学習</li>
           <li><strong>実践演習</strong>：基礎・役割・職場環境・配慮・相談・連携・復職の分野別練習（独自問題集）</li>
           <li><strong>記録・学習分析</strong>：学習日記・バッジ・レベルに加え、正答率や科目別成績で進捗を可視化</li>
         </ul>
-        <h2>対応科目</h2>
+        <h3>対応科目</h3>
         <ul>
           <li>基礎・役割（基礎・役割・メンタルヘルスケアの意義と管理監督者の役割・ストレスおよびメンタルヘルスに関する基礎知識など）</li>
           <li>職場環境・配慮（職場環境・配慮・職場環境等の評価および改善の方法・個々の労働者への配慮など）</li>
@@ -2130,6 +2126,7 @@ body.is-solving .site-footer{display:none!important}
             <a href="articles/index.html">試験ガイド</a>
             <a href="articles/schedule/">試験日程</a>
             <a href="q/index.html">過去問一覧</a>
+            <a href="q/kakomon/index.html">過去問まとめ（I〜III種）</a>
             <a href="kaitou-sokuhou/index.html">解答速報</a>
             <a href="related-sites.html">関連リンク</a>
             <a href="privacy.html">プライバシー</a>
@@ -3432,9 +3429,6 @@ function _updatePageMeta(id, opts) {
   // canonicalを現在のパスに更新（ハッシュのみの仮想パスはトップへ）
   const canonicalEl = document.getElementById('canonical-link');
   if (canonicalEl) canonicalEl.href = publicCanonicalUrl(seo.path);
-  // 常設h1を更新（クローラー向け・現在ページを正確に反映）
-  const docH1 = document.getElementById('doc-main-h1');
-  if (docH1) docH1.textContent = seo.title;
   // meta descriptionを更新（なければ作成）
   let metaDesc = document.querySelector('meta[name="description"]');
   if (!metaDesc) { metaDesc = document.createElement('meta'); metaDesc.name = 'description'; document.head.appendChild(metaDesc); }
@@ -5382,29 +5376,6 @@ function formatLetterDate(ts){
   return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
 }
 
-const SUPPORT_LETTER_DAILY_AUTO_LIMIT = 2;
-
-function getSupportLetterAutoState(u){
-  u.letterAutoState = u.letterAutoState || {};
-  const key = localDateKey();
-  if(u.letterAutoState.date !== key){
-    u.letterAutoState = {date:key, count:0, lastShownAt:0};
-  }
-  return u.letterAutoState;
-}
-function forceShowDailyFirstVisitLetter(u, letterId){
-  const state = getSupportLetterAutoState(u);
-  if(state.count >= SUPPORT_LETTER_DAILY_AUTO_LIMIT) return false;
-  markSupportLetterAutoShown(u);
-  saveUser(u);
-  setTimeout(()=>showSupportLetter(letterId, true), 520);
-  return true;
-}
-function markSupportLetterAutoShown(u){
-  const state = getSupportLetterAutoState(u);
-  state.count += 1;
-  state.lastShownAt = Date.now();
-}
 function showSupportLetter(id, isNew){
   const u=getUserData();
   const stored=(u?.letters||[]).find(l=>l.id===id);
@@ -5580,7 +5551,8 @@ function handleDailyFirstVisit(){
   // quiz-startが既に表示中なら即反映、そうでなければgotoPage('quiz-start')時に拾う
   const quizStartActive=document.getElementById('page-quiz-start')?.classList.contains('active');
   if(quizStartActive) renderDailyStatus();
-  forceShowDailyFirstVisitLetter(u, letterId);
+  // 応援レターは一覧に届けるだけで、開いた直後の全面ポップアップは出さない
+  // （スマホで内容を覆う表示は検索評価・使い勝手の両面で不利なため 2026-12 に廃止）。
 }
 
 function getBadgeShareColors(badge){
@@ -6755,10 +6727,6 @@ function renderSupportLetterList(){
   }).join('')}</div>`;
 }
 
-// ===== PREMIUM =====
-function openPremium(){document.getElementById('premium-modal').classList.add('open')}
-function closePremium(){document.getElementById('premium-modal').classList.remove('open')}
-function mockUpgrade(){const u=getUserData();u.plan='premium';saveUser(u);closePremium();gotoPage('quiz-start')}
 
 loadDB();
 // 問題データ(exam-site-data-*.js)は defer 読み込みのため、

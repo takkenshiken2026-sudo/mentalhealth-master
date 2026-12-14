@@ -192,7 +192,7 @@ def page_meta_description(page: dict) -> str:
     )
 
 
-Q_INDEX_CSS_VER = "20260526-q-index-mobile"
+Q_INDEX_CSS_VER = "20261214-related-box"
 
 GLOSSARY_CSV = ROOT / "data" / "glossary_terms.csv"
 
@@ -849,6 +849,10 @@ def other_grades_past_links_html() -> str:
             items.append((f"{origin}{g.base_path}/q/practice/index.html", f"{g.exam_name}（{course}）の実践演習"))
     if not items:
         return ""
+    # 全コースまとめの過去問案内（build_kakomon_hub.py、プライマリ種のみに存在）
+    primary_bp = next((g.base_path for g in grades if not g.base_path), None)
+    if primary_bp is not None:
+        items.append((f"{origin}/q/kakomon/index.html", "I種・II種・III種の過去問まとめ（入手方法・コースの違い）"))
     links = "".join(
         f'<a class="related-link" href="{html.escape(href)}">{html.escape(label)}</a>' for href, label in items
     )
@@ -1046,7 +1050,7 @@ def build_q_index(pages: list[dict], base_url: str) -> str:
 <meta property="og:title" content="{html.escape(page_title)}">
 <meta property="og:description" content="{html.escape(page_desc)}">
 <meta name="twitter:card" content="summary_large_image">
-{ROBOTS_INDEX_FOLLOW}
+{ROBOTS_INDEX_FOLLOW if pages else ROBOTS_NOINDEX_FOLLOW}
 <link rel="canonical" href="{html.escape(public_url(base_url, "q/index.html"))}">
 {HEAD_FONTS}
 <link rel="stylesheet" href="../site-pages.css?v={Q_INDEX_CSS_VER}">
