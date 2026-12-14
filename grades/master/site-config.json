@@ -76,9 +76,19 @@
         "key": "articles"
       },
       {
+        "label": "試験日程",
+        "href": "articles/schedule/index.html",
+        "key": "schedule"
+      },
+      {
         "label": "過去問一覧",
         "href": "q/index.html",
         "key": "q"
+      },
+      {
+        "label": "過去問まとめ（I〜III種）",
+        "href": "/q/kakomon/index.html",
+        "key": "kakomon"
       },
       {
         "label": "解答速報",

@@ -137,6 +137,11 @@
         "key": "q"
       },
       {
+        "label": "過去問まとめ（I〜III種）",
+        "href": "/q/kakomon/index.html",
+        "key": "kakomon"
+      },
+      {
         "label": "解答速報",
         "href": "kaitou-sokuhou/index.html",
         "key": "sokuhou"
