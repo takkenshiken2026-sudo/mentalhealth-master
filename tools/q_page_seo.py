@@ -9,6 +9,11 @@ import re
 from tools.build_past_question_pages import meta_description
 from tools.site_config import CONFIG, brand_name, brand_title_suffix, exam_name, static_question_modes
 
+# 過去問の構成（運営方針 2026-12）。題名・見出しの「過去問」は残し、本文で構成を明記して誤認を避ける。
+PAST_COMPOSITION_NOTE = (
+    "問題は、本試験の過去問の一部と、過去問の出題形式・出題範囲を再現した問題で構成しています。"
+)
+
 MODE_LABEL: dict[str, str] = {
     "past": "過去問",
     "practice": "実践演習",
@@ -35,6 +40,7 @@ def index_lead(mode: str) -> str:
     if mode == "past":
         return (
             f"{ex}の過去問を分野別にまとめています。"
+            f"{PAST_COMPOSITION_NOTE}"
             "すべてWeb上で無料で解け、PDFのダウンロードやアプリのインストールは不要です。スマホ・PCのブラウザでそのまま学習できます。"
             f"{c['mockExam']}前の出題傾向の確認や、{c['studyModes']}の中心コンテンツとして使えます。"
             "検索と絞り込みで目的の問題を探し、解説ページで正誤と解説を確認できます。"
