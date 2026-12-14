@@ -1282,7 +1282,18 @@ def build_explanation_html(page: dict, row: dict) -> str:
             parts.append("</section>")
 
         # 「他の選択肢（誤りの理由）」セクションは表示しない方針のため生成しない。
-        # 解説は「正解の理由」のみとする。
+
+        # 要点（explanation_summary）は問題ごとに固有の1〜2文。「正解の理由」と
+        # 同じ内容でなければ、覚えるべき論点として添える（2026-12 追加）。
+        shown = _normalize_for_compare(" ".join(re.sub(r"<[^>]+>", "", x) for x in correct_inner))
+        sm = _normalize_for_compare(summary) if summary else ""
+        if sm and (not shown or (sm not in shown and shown not in sm)):
+            parts.append(
+                '<section class="q-exp-section" aria-labelledby="q-exp-point-h">'
+                '<h3 id="q-exp-point-h" class="q-exp-h3">この問題の要点</h3>'
+                f"<p>{text_to_html(summary)}</p>"
+                "</section>"
+            )
 
     parts.append("</div>")
     return "\n    ".join(parts)

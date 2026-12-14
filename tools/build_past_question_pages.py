@@ -36,6 +36,7 @@ if str(ROOT) not in sys.path:
 
 from tools.guide_index_picks_ui import build_guide_index_picks_html
 from tools.q_explanation import build_explanation_html
+from tools.q_index_policy import duplicate_question_ids, question_topic
 from tools.q_content_quality import is_demo_past_question_row
 from tools.q_similar_questions import build_similar_questions_html, load_question_catalog
 from tools.html_footer import (
@@ -156,6 +157,7 @@ def page_heading(page: dict) -> str:
         qno=page["qno"],
         category=page["category"],
         year_label=past_year_label(page),
+        topic=page.get("topic", ""),
     )
 
 
@@ -172,6 +174,7 @@ def page_title_seo(page: dict) -> str:
         qno=page["qno"],
         category=page["category"],
         year_label=past_year_label(page),
+        topic=page.get("topic", ""),
     )
 
 
@@ -638,6 +641,9 @@ def page_dict(row: dict, line_no: int) -> dict:
         "app_id": year * 100 + qno,
         "tags": parse_tags(norm(row.get("tags"))),
         "rel_path": f"q/past/y{year}/q{qno:02d}/index.html",
+        "topic": question_topic(stem_plain),
+        # 検索に出すか（main で重複判定して False にする）。
+        "indexable": True,
     }
 
 
@@ -745,7 +751,7 @@ def build_question_html(
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
-{ROBOTS_NOINDEX_FOLLOW}
+{ROBOTS_INDEX_FOLLOW if page.get("indexable") else ROBOTS_NOINDEX_FOLLOW}
 <link rel="canonical" href="{html.escape(canonical)}">
 <meta property="og:type" content="article">
 <meta property="og:title" content="{html.escape(title)}">
@@ -1146,6 +1152,16 @@ def main() -> int:
         valid_rows.append((i, row))
     pages = [page_dict(r, i) for i, r in valid_rows]
     rows = [r for _, r in valid_rows]
+    # 過去問の個別ページは index。ただし重複（類似・同じ論点名）は番号の若い1問だけ。
+    order = sorted(range(len(pages)), key=lambda k: (pages[k]["year"], pages[k]["qno"]))
+    dup = duplicate_question_ids([(pages[k]["id"], rows[k]) for k in order])
+    for p in pages:
+        if p["id"] in dup:
+            p["indexable"] = False
+    if dup:
+        print(f"past pages: noindex（重複）{len(dup)}件 / index {len(pages) - len(dup)}件")
+        for qid, why in dup.items():
+            print(f"  {qid}: {why}")
     glossary_lookup = load_glossary_lookup()
     guides = load_guide_articles()
     question_catalog = load_question_catalog(ROOT)
