@@ -100,7 +100,7 @@ def duplicate_question_ids(items: list[tuple[str, dict]]) -> dict[str, str]:
     先に出てきた問題を残し、後の問題を重複扱いにする。
     """
     grams = [_grams(_content_text(row)) for _, row in items]
-    topics = [question_topic(row.get("stem")) for _, row in items]
+    topics = [_norm(row.get("topic")) or question_topic(row.get("stem")) for _, row in items]
     out: dict[str, str] = {}
     first_by_topic: dict[str, str] = {}
     for j, (qid, _row) in enumerate(items):

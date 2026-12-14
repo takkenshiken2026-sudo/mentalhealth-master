@@ -641,7 +641,8 @@ def page_dict(row: dict, line_no: int) -> dict:
         "app_id": year * 100 + qno,
         "tags": parse_tags(norm(row.get("tags"))),
         "rel_path": f"q/past/y{year}/q{qno:02d}/index.html",
-        "topic": question_topic(stem_plain),
+        # CSV の topic 列（任意）があれば優先。場面設定から始まる問題は問題文から論点名を取れないため。
+        "topic": norm(row.get("topic")) or question_topic(stem_plain),
         # 検索に出すか（main で重複判定して False にする）。
         "indexable": True,
     }
