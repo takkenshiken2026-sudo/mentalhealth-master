@@ -5375,29 +5375,6 @@ function formatLetterDate(ts){
   return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
 }
 
-const SUPPORT_LETTER_DAILY_AUTO_LIMIT = 2;
-
-function getSupportLetterAutoState(u){
-  u.letterAutoState = u.letterAutoState || {};
-  const key = localDateKey();
-  if(u.letterAutoState.date !== key){
-    u.letterAutoState = {date:key, count:0, lastShownAt:0};
-  }
-  return u.letterAutoState;
-}
-function forceShowDailyFirstVisitLetter(u, letterId){
-  const state = getSupportLetterAutoState(u);
-  if(state.count >= SUPPORT_LETTER_DAILY_AUTO_LIMIT) return false;
-  markSupportLetterAutoShown(u);
-  saveUser(u);
-  setTimeout(()=>showSupportLetter(letterId, true), 520);
-  return true;
-}
-function markSupportLetterAutoShown(u){
-  const state = getSupportLetterAutoState(u);
-  state.count += 1;
-  state.lastShownAt = Date.now();
-}
 function showSupportLetter(id, isNew){
   const u=getUserData();
   const stored=(u?.letters||[]).find(l=>l.id===id);
@@ -5573,11 +5550,8 @@ function handleDailyFirstVisit(){
   // quiz-startが既に表示中なら即反映、そうでなければgotoPage('quiz-start')時に拾う
   const quizStartActive=document.getElementById('page-quiz-start')?.classList.contains('active');
   if(quizStartActive) renderDailyStatus();
-  // 応援レターの全面表示は、学習したことがある人の再訪時だけ。
-  // 初めての人（検索からの来訪など）に開いた直後の全面ポップアップを出さない
-  // （スマホで内容を覆う表示は検索評価・使い勝手の両面で不利）。レターは一覧には残る。
-  const hasStudied=Object.keys(u.answers||{}).length>0 || (u.sessions||[]).length>0;
-  if(hasStudied) forceShowDailyFirstVisitLetter(u, letterId);
+  // 応援レターは一覧に届けるだけで、開いた直後の全面ポップアップは出さない
+  // （スマホで内容を覆う表示は検索評価・使い勝手の両面で不利なため 2026-12 に廃止）。
 }
 
 function getBadgeShareColors(badge){
