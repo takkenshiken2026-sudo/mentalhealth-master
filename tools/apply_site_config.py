@@ -105,7 +105,7 @@ _MANKAN_OFFICIAL_LINK_RE = re.compile(
 )
 _AUTH_LOGO_BLOCK_RE = re.compile(
     r'<div class="auth-logo-mark" title="[^"]*">[^<]+</div>\s*'
-    r"<h1>[^<]+</h1>\s*"
+    r'(?:<h1>[^<]+</h1>|<p class="auth-logo-title">[^<]+</p>)\s*'
     r'<p class="auth-logo-fullname">[^<]+</p>',
     re.I,
 )
@@ -135,22 +135,33 @@ def apply_ga4_measurement_ids(text: str) -> str:
     return text
 
 
+def quiz_start_heading() -> str:
+    """トップ（quiz-start）の見出し（ページ唯一の h1）とパンくずの文言。"""
+    return f"{exam_name()}の無料問題集"
+
+
+_QUIZ_START_TITLE_RE = re.compile(
+    r'(<div class="page active" id="page-quiz-start">.*?)<h[12] class="page-title">[^<]*</h[12]>',
+    re.S,
+)
+_QUIZ_START_CRUMB_RE = re.compile(
+    r'(<div class="page active" id="page-quiz-start">.*?'
+    r'<li class="breadcrumb-item breadcrumb-current" aria-current="page">)[^<]*(</li>)',
+    re.S,
+)
+
+
 def fix_quiz_start_page_titles(text: str) -> str:
-    """トップ（quiz-start）の見出し・パンくずを「試験名」の問題を解くに統一。"""
-    title = html.escape(f"「{exam_name()}」の問題を解く")
-    for old in (
-        '<li class="breadcrumb-item breadcrumb-current" aria-current="page">問題を解く</li>',
-        '<li class="breadcrumb-item breadcrumb-current" aria-current="page">「◯◯試験（プレースホルダー）」の問題を解く</li>',
-    ):
-        text = text.replace(
-            old,
-            f'<li class="breadcrumb-item breadcrumb-current" aria-current="page">{title}</li>',
-        )
-    for old in (
-        '<h2 class="page-title">問題を解く</h2>',
-        '<h2 class="page-title">「◯◯試験（プレースホルダー）」の問題を解く</h2>',
-    ):
-        text = text.replace(old, f'<h2 class="page-title">{title}</h2>')
+    """トップ（quiz-start）の見出しを、画面に見える唯一の h1 にする（冪等）。
+
+    以前は画面外に隠した h1（#doc-main-h1）に検索向けの文を入れ、見える見出しは h2 だった。
+    隠しテキストと判定される危険があるため、見える見出しを h1 にして文言をそろえる。
+    """
+    title = html.escape(quiz_start_heading())
+    text = _QUIZ_START_TITLE_RE.sub(
+        lambda m: m.group(1) + f'<h1 class="page-title">{title}</h1>', text, count=1
+    )
+    text = _QUIZ_START_CRUMB_RE.sub(lambda m: m.group(1) + title + m.group(2), text, count=1)
     return text
 
 
@@ -462,7 +473,8 @@ def update_index_auth_modal(text: str) -> str:
     en = html.escape(exam_name())
     replacement = (
         f'<div class="auth-logo-mark" title="{bn}">{mark}</div>\n'
-        f"      <h1>{bn}</h1>\n"
+        # ログイン窓のサイト名は見出しにしない（ページの h1 はトップの見出し1つだけ）
+        f'      <p class="auth-logo-title">{bn}</p>\n'
         f'      <p class="auth-logo-fullname">{en}対策サイト</p>'
     )
     return _AUTH_LOGO_BLOCK_RE.sub(replacement, text, count=1)
@@ -607,18 +619,23 @@ def update_index_glossary_excerpt(text: str) -> str:
     return text[:start] + replacement + text[end + len("</section>") :]
 
 
-_DOC_MAIN_H1_RE = re.compile(r'(<h1 id="doc-main-h1"[^>]*>).*?(</h1>)', re.S)
+_DOC_MAIN_H1_RE = re.compile(
+    r'\n[ \t]*<!-- 常設h1[^\n]*-->[ \t]*|\n[ \t]*<h1 id="doc-main-h1"[^>]*>.*?</h1>', re.S
+)
+_DOC_MAIN_H1_JS_RE = re.compile(
+    r"\n[ \t]*// 常設h1を更新[^\n]*"
+    r"\n[ \t]*const docH1 = document\.getElementById\('doc-main-h1'\);"
+    r"\n[ \t]*if \(docH1\) docH1\.textContent = seo\.title;"
+)
 
 
-def sync_index_doc_main_h1(text: str) -> str:
-    """視覚的に隠した SEO 用 h1（#doc-main-h1）を index_home_title と一致させる。
+def remove_index_doc_main_h1(text: str) -> str:
+    """画面外に隠した SEO 用 h1（#doc-main-h1）と、それを書き換える JS を取り除く（冪等）。
 
-    この h1 は index.html に焼き込まれており、用語解説を出さない種では
-    タイトルから「用語解説」が外れるため、同じ本文に揃えて不整合を防ぐ。
-    用語解説を持つ種（II種等）では title と同文のまま＝出力不変。
+    見える見出し（quiz-start の .page-title）を h1 にしたため不要。
     """
-    title = html.escape(index_home_title())
-    return _DOC_MAIN_H1_RE.sub(lambda m: m.group(1) + title + m.group(2), text, count=1)
+    text = _DOC_MAIN_H1_RE.sub("", text)
+    return _DOC_MAIN_H1_JS_RE.sub("", text, count=1)
 
 
 # バンドは "\n      <!--COURSE_SWITCH_START-->" で始まるため、除去時に直前の改行＋字下げも
@@ -774,7 +791,7 @@ def main() -> int:
             new = update_index_auth_modal(new)
             new = update_index_logo_styles(new)
             new = update_index_glossary_excerpt(new)
-            new = sync_index_doc_main_h1(new)
+            new = remove_index_doc_main_h1(new)
             new = sync_index_learning_nav_extras(new)
             new = inject_index_top_notices(new)
             new = inject_index_course_switcher(new)

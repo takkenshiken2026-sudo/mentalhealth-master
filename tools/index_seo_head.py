@@ -8,7 +8,7 @@ import html
 import json
 import re
 
-from tools.brand_assets import theme_ink
+from tools.brand_assets import BRAND_DIR, assets_ready, theme_ink
 from tools.site_config import (
     base_path,
     brand_name,
@@ -160,16 +160,8 @@ def index_json_ld_graph() -> list[dict]:
             "inLanguage": "ja",
             "educationalLevel": "Professional",
             "teaches": exam_name(),
-            "offers": [
-                {"@type": "Offer", "name": "無料プラン", "price": "0", "priceCurrency": "JPY"},
-                {
-                    "@type": "Offer",
-                    "name": "プレミアムプラン",
-                    "price": "980",
-                    "priceCurrency": "JPY",
-                    "billingDuration": "P1M",
-                },
-            ],
+            # 有料プランは廃止済み。画面に無い料金を構造化データに書かない（Google の指針）。
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
         },
         {
             "@type": "BreadcrumbList",
@@ -187,8 +179,28 @@ def index_json_ld_graph() -> list[dict]:
     ]
 
 
+def _index_social_image_tags() -> tuple[str, str]:
+    """トップ用の og:image / twitter:image。
+
+    brand_assets.inject_brand_head は SPA の index.html には共有画像を入れない
+    （ここで出すため）。以前は双方が相手任せで、トップだけ og:image が無かった。
+    """
+    if not assets_ready():
+        return "", ""
+    img = html.escape(public_url(f"{BRAND_DIR}/og-image.png"))
+    og = (
+        f'<meta property="og:image" content="{img}">\n'
+        f'<meta property="og:image:secure_url" content="{img}">\n'
+        '<meta property="og:image:width" content="1200">\n'
+        '<meta property="og:image:height" content="630">\n'
+        '<meta property="og:image:type" content="image/png">\n'
+    )
+    tw = f'<meta name="twitter:image" content="{img}">\n'
+    return og, tw
+
+
 def index_seo_head_inner() -> str:
-    """SEO block only (og:image は brand_assets の BRAND_ASSET_HEAD が担当)。"""
+    """SEO block only（og:image / twitter:image もここで出す）。"""
     home_url = index_canonical_url()
     og_title = index_og_title()
     home_title = index_home_title()
@@ -202,6 +214,7 @@ def index_seo_head_inner() -> str:
         ensure_ascii=False,
         indent=2,
     )
+    og_image, tw_image = _index_social_image_tags()
     gsc_token = google_site_verification()
     gsc_meta = (
         f'<meta name="google-site-verification" content="{html.escape(gsc_token)}">\n'
@@ -225,13 +238,13 @@ def index_seo_head_inner() -> str:
 <meta property="og:description" content="{html.escape(desc_short)}">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:site_name" content="{html.escape(site_label)}">
-
+{og_image}
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{html.escape(og_title)}">
 <meta name="twitter:description" content="{html.escape(desc_short)}">
 <meta name="twitter:image:alt" content="{html.escape(og_title)}">
-
+{tw_image}
 <!-- Schema.org 構造化データ -->
 <script type="application/ld+json">
 {ld_json}
