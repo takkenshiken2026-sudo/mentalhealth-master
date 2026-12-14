@@ -92,7 +92,7 @@ PRINT_CSS = """
   .print-page .print-body{padding:0;max-width:none}
   body{background:#fff !important}
   .site-shell-header,.site-page-footer,.site-footer,footer,.site-page-header-crumb,.hub-promo,.print-actions,.print-howto,.no-print,
-  ins.adsbygoogle,.adsbygoogle,iframe,.q-index-top{display:none !important}
+  iframe,.q-index-top{display:none !important}
   .print-only{display:block}
   .print-sheet h2{border-bottom-color:#000}
   .print-break{break-before:page;page-break-before:always}
