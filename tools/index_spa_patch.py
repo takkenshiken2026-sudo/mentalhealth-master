@@ -121,7 +121,7 @@ def index_noscript_inner() -> str:
         f"          <li><strong>実践演習</strong>：{practice_names}の分野別練習（独自問題集）</li>",
     ]
     if "terms" in nav_keys:
-        feature_items.append("          <li><strong>用語解説</strong>：重要用語をわかりやすく解説（静的ページ）</li>")
+        feature_items.append("          <li><strong>用語解説</strong>：重要用語をわかりやすく解説</li>")
     feature_items.append(
         "          <li><strong>記録・学習分析</strong>：学習日記・バッジ・レベルに加え、正答率や科目別成績で進捗を可視化</li>"
     )

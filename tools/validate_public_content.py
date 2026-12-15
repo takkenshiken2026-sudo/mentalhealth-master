@@ -27,6 +27,11 @@ FORBIDDEN_SNIPPETS: list[tuple[str, str]] = [
     ("guide_articles.csv", "CSV運用の説明"),
     ("related_terms に", "CSV列名の説明（FAQ・本文）"),
     ("term_detail_body、", "CSV列名の説明"),
+    ("本稿は現状の実装", "運営者向けの注記（プライバシー）"),
+    ("法務レビュー", "運営者向けの注記"),
+    ("（静的ページ）", "開発用語（利用者向けでない）"),
+    ("学習UI", "開発用語（利用者向けでない）"),
+    ("公式で要確認", "編集メモ調の注記"),
 ]
 
 ARTICLE_INDEX_FORBIDDEN = [

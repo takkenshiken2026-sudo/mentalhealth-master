@@ -15,7 +15,7 @@ products:
     provider: スタディング
     billing_type: lump
     price_yen: 26800
-    price_note: 税込参考・キャンペーン時は公式で要確認（2026-07-28確認）
+    price_note: 税込の参考価格（2026年7月28日時点）。キャンペーン中の価格は公式サイトで確認してください
     afb_url: https://t.afi-b.com/visit.php?a=y7404W-g7355640_T&p=b981480C
     image_file: mentalhealth-course-studying-2026.webp
     for_who: 動画とカリキュラムでII種に特化して学びたい人
