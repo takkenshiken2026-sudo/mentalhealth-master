@@ -125,7 +125,7 @@
     "text": "#121212",
     "textMuted": "#555555",
     "border": "rgba(0, 0, 0, 0.09)",
-    "radius": "10px",
+    "radius": "9px",
     "navWidth": "1080px",
     "contentWidth": "1080px"
   },
@@ -177,11 +177,6 @@
         "label": "試験ガイド",
         "href": "articles/index.html",
         "key": "articles"
-      },
-      {
-        "label": "試験日程",
-        "href": "articles/schedule/index.html",
-        "key": "schedule"
       },
       {
         "label": "過去問一覧",
