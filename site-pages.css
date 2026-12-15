@@ -939,7 +939,8 @@ a.site-page-brand:hover {
 .q-exp-quote {
   margin: 10px 0 0;
   padding: 10px 12px;
-  border-left: 3px solid var(--border2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
   background: var(--bg2);
   font-size: var(--fs-caption);
   line-height: 1.55;
@@ -4637,9 +4638,9 @@ html:not(.js) .terms-idx-seo-fallback .terms-idx-seo-list a {
 }
 .article-body blockquote {
   background: var(--bg2);
-  border-left: 4px solid var(--ink);
+  border: 1px solid var(--border);
   padding: 14px 18px;
-  border-radius: 0 var(--r) var(--r) 0;
+  border-radius: var(--r);
   margin: 20px 0;
   font-size: var(--fs-sub);
   color: var(--ink);
@@ -6947,8 +6948,7 @@ html:not(.js) .terms-idx-seo-fallback .terms-idx-seo-list a {
 }
 .q-seo-about h3 {
   margin: 26px 0 10px;
-  padding-left: 11px;
-  border-left: 4px solid var(--accent);
+  padding-left: 0;
   font-size: 17px;
   font-weight: 700;
   line-height: 1.5;
