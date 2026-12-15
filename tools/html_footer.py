@@ -21,6 +21,7 @@ from tools.site_config import (
     brand_logo_lines,
     brand_logo_size_class,
     brand_name,
+    clean_origin,
     contact_url,
     copyright_text,
     exam_name,
@@ -469,7 +470,14 @@ def site_shell_footer(
         )
         is_current = bool(current and key == current and not suppress_footer_current)
         cur = ' aria-current="page"' if is_current else ""
-        if dest.startswith("http"):
+        if dest.startswith("/"):
+            # 先頭 "/" はドメイン直下（全種共通ページ。例: /q/kakomon/index.html）。
+            # 副種（/self・/master）から II種ルート側のページへ同じタブで移動させる。
+            href = f"{clean_origin()}{dest}"
+            links.append(
+                f'<a href="{html.escape(href)}"{cur}>{html.escape(label)}</a>'
+            )
+        elif dest.startswith("http"):
             href = dest
             links.append(
                 f'<a href="{html.escape(href)}" target="_blank" rel="noopener noreferrer"{cur}>'

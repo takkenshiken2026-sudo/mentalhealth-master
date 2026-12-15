@@ -39,6 +39,25 @@
 
 手書き静的ページ（`about.html`, `privacy.html`, `related-sites.html`, `articles/index.html`）は **`apply_site_config.py` がヘッダー・フッターを差し替え**ます。文言だけ直し、`<header>` / `<footer>` ブロックは編集しない。
 
+### 1.1 I種・II種・III種のフッター項目（共通に揃える）
+
+3種の `navigation.footer` は次の順序で揃える。種固有の項目は「論述対策」（I種のみ）だけ。
+
+| 順 | 項目 | href（II種 `site-config.json`） | href（`grades/self`・`grades/master`） |
+|----|------|------|------|
+| 1 | トップ | `index.html` | 同左 |
+| 2 | このサイトについて | `about.html` | 同左 |
+| 3 | 試験ガイド | `articles/index.html` | 同左（試験日程の記事 `articles/schedule/` はここから辿る。フッターには置かない） |
+| 4 | 過去問一覧 | `q/index.html` | 同左 |
+| 5 | 過去問まとめ（I〜III種） | `q/kakomon/index.html` | **`/q/kakomon/index.html`**（II種側に1ページだけ存在） |
+| 6 | 解答速報 | `kaitou-sokuhou/index.html` | 同左 |
+| — | 論述対策（I種のみ） | — | `essays/index.html`（master のみ） |
+| 7 | 関連リンク | `related-sites.html` | 同左 |
+| 8 | プライバシー | `privacy.html` | 同左 |
+| 9 | お問い合わせ | `__CONTACT__` | 同左 |
+
+`href` の先頭が **`/`** の項目は、種のbasePathではなく**ドメイン直下**を指す（`site_shell_footer()` が `siteOrigin` を付けた絶対URLにし、同じタブで開く）。副種から全種共通ページへ移動させるときだけ使う。著作権表記は各種の `brandName` から生成されるため、種ごとに異なる。
+
 ---
 
 ## 2. `current` 引数の契約（ヘッダーとフッターは別）
