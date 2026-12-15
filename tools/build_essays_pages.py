@@ -127,7 +127,6 @@ def load_essays() -> list[dict[str, str]]:
 ESSAY_STYLE = """
 <style>
 .essay-detail .essay-block{border:1px solid var(--border);border-radius:var(--r2,12px);padding:1rem 1.15rem;margin:1rem 0;background:var(--bg2);}
-.essay-detail .essay-prompt{border-left:4px solid var(--accent);}
 .essay-detail .essay-kicker{display:block;font-size:.8rem;font-weight:700;letter-spacing:.04em;color:var(--accent-text,var(--accent));margin:0 0 .4rem;}
 .essay-detail .essay-howto{color:var(--text2);font-size:.95rem;}
 .essay-detail ul.essay-theme-list{list-style:none;padding:0;margin:.5rem 0;}
