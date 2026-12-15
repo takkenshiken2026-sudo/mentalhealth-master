@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
 
 from tools.html_footer import (  # noqa: E402
     ROBOTS_INDEX_FOLLOW,
+    article_footer_current,
     breadcrumb_html,
     shell_body_class,
     site_page_footer,
@@ -1101,7 +1102,7 @@ def build_article_html(
     {related}
   </article>
 </main>
-{site_page_footer(rel_path, current="articles")}
+{site_page_footer(rel_path, current=article_footer_current(rel_path))}
 {site_page_wrap_close()}
 </body>
 </html>

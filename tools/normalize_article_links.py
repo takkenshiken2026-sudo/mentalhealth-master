@@ -52,7 +52,11 @@ def _resolves_to_article_detail(html_path: Path, url: str) -> bool:
 
 
 def _rewrite_url(url: str) -> str:
-    return _INDEX_RE.sub("", url, count=1)
+    new = _INDEX_RE.sub("", url, count=1)
+    # 自ページへのリンク（href="index.html"）は空文字にすると href="" になるため ./ にする
+    if not new or new.startswith(("#", "?")):
+        new = "./" + new
+    return new
 
 
 def normalize_text(html_path: Path, text: str) -> tuple[str, int]:

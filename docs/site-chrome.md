@@ -77,8 +77,16 @@ site_page_header(rel_path, current="articles")   # build_article_pages（active 
 | `about` | about.html |
 | **`q`** | **`q/index.html` 系（過去問一覧）** |
 | `terms` | terms/index.html 系 |
-| `articles` | articles/index.html |
+| `articles` | articles/index.html、および下記以外の `articles/<slug>/` |
+| `schedule` | `articles/schedule/`（試験日程。フッター項目自体が記事ページ） |
 | `privacy` | privacy.html |
+
+記事ページ（`articles/<slug>/index.html`）は `html_footer.article_footer_current()` で決める。  
+**`navigation.footer` に自ページと同じ href の項目があればその key**、なければ `articles`。  
+`build_article_pages.py` と `patch_header_nav.py` はこの関数を共有する（片方だけ変えると再パッチで戻る）。
+
+自ページへのリンクは `footer_href()` が `index.html` を返し、`normalize_article_links.py` が記事詳細の
+`index.html` を削るときは空文字にせず `./` にする（`href=""` 禁止）。
 
 ### 2.3 二重ハイライト抑制（用語・実践・一問一答のみ）
 

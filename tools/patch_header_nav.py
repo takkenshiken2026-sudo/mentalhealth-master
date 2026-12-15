@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.html_footer import site_page_footer, site_page_header
+from tools.html_footer import article_footer_current, site_page_footer, site_page_header
 
 HEADER_RE = re.compile(
     r'<header class="topnav site-shell-header[^"]*">.*?</header>',
@@ -52,7 +52,9 @@ def patch_file(path: Path) -> bool:
     rel = path.relative_to(ROOT)
     current = current_for(rel)
     new_header = site_page_header(rel, current=current)
-    new_footer = site_page_footer(rel, current=current)
+    # 記事ページは build_article_pages と同じ判定（試験日程など、フッター項目自体の記事はその key）
+    footer_current = article_footer_current(rel) if current == "articles" else current
+    new_footer = site_page_footer(rel, current=footer_current)
     new_text, n1 = HEADER_RE.subn(new_header, text, count=1)
     new_text, n2 = FOOTER_RE.subn(new_footer + "\n", new_text, count=1)
     if n1 and n2 and new_text != text:

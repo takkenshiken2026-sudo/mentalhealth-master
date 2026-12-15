@@ -452,6 +452,33 @@ def site_page_header(
     </header>"""
 
 
+def footer_nav_key_for_page(rel_path: Path) -> str | None:
+    """rel_path がフッター navigation.footer のいずれかの href と同一ページなら、その key を返す。
+
+    例: articles/schedule/index.html は footer の {"href": "articles/schedule/index.html", "key": "schedule"}
+    に一致するので "schedule"。一致しなければ None（呼び出し側の既定 current を使う）。
+    """
+    page = rel_path.as_posix().lstrip("/")
+    for _label, dest, key in SITE_FOOTER_NAV:
+        if "://" in dest or dest.startswith(".."):
+            continue
+        target = dest.split("#", 1)[0].split("?", 1)[0].lstrip("/")
+        if not target or target.endswith("/"):
+            target += "index.html"
+        if target == page:
+            return key
+    return None
+
+
+def article_footer_current(rel_path: Path) -> str:
+    """記事ページ（articles/**）のフッター current。
+
+    原則 "articles"（試験ガイド）。ただし記事自体がフッター項目（例: 試験日程 = schedule）
+    になっている場合は、その項目に aria-current を付ける（docs/site-chrome.md §2.2）。
+    """
+    return footer_nav_key_for_page(rel_path) or "articles"
+
+
 def site_shell_footer(
     rel_path: Path,
     *,
