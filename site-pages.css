@@ -33,7 +33,7 @@
   --accent-shadow: color-mix(in srgb, var(--accent) 12%, transparent);
   --green: #1a7a40;
   --r: 6px;
-  --r2: 10px;
+  --r2: 9px;
   --font: "Noto Sans JP", sans-serif;
   --sh: 0 1px 3px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
   --site-nav-w: 1080px;
@@ -4065,7 +4065,7 @@ html:not(.js) .terms-idx-seo-fallback .terms-idx-seo-list a {
   width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: var(--r2);
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .article-index-card-thumb img {
@@ -5651,7 +5651,7 @@ html:not(.js) .terms-idx-seo-fallback .terms-idx-seo-list a {
     padding: 3px;
     background: var(--bg2);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--r2);
     box-shadow: none;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;

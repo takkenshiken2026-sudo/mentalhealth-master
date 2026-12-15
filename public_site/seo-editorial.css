@@ -1517,7 +1517,7 @@ body.seo-editorial-preview-page .seo-editorial.seo-article-card .related-box-tit
 .sokuhou-page .section-heading-num{display:none}
 
 /* 掲載方針：本文より控えめなファインプリント */
-.sokuhou-fineprint{margin:28px 0 0;padding:16px 18px;background:#fbfbfc;border:1px solid var(--border,rgba(0,0,0,.1));border-radius:12px}
+.sokuhou-fineprint{margin:28px 0 0;padding:16px 18px;background:#fbfbfc;border:1px solid var(--border,rgba(0,0,0,.1));border-radius:11px}
 .sokuhou-fineprint-title{display:block;font-size:.98rem;font-weight:700;color:var(--text,#111827);margin:0 0 8px;padding:0;border:0}
 .sokuhou-fineprint p{font-size:.86rem;color:var(--text-muted,#666);line-height:1.8;margin:.4em 0}
 
@@ -1529,7 +1529,7 @@ body.seo-editorial-preview-page .seo-editorial.seo-article-card .related-box-tit
 @media(max-width:520px){.sokuhou-page .seo-info-table th,.sokuhou-page .seo-info-table td{padding:10px}}
 
 /* 通知ボックス：アクセントの縦バーは廃止。素のカードに */
-.sokuhou-notice{margin:0;padding:16px 18px;background:#fbfbfc;border:1px solid var(--border,rgba(0,0,0,.1));border-radius:12px;color:var(--text-muted,#555);line-height:1.8}
+.sokuhou-notice{margin:0;padding:16px 18px;background:#fbfbfc;border:1px solid var(--border,rgba(0,0,0,.1));border-radius:11px;color:var(--text-muted,#555);line-height:1.8}
 
 /* 速報リンク一覧 */
 .sokuhou-link-group{margin:16px 0}
@@ -1540,7 +1540,7 @@ body.seo-editorial-preview-page .seo-editorial.seo-article-card .related-box-tit
 
 /* ハブの回次カード */
 .sokuhou-round-list{list-style:none;margin:18px 0;padding:0;display:grid;gap:12px}
-.sokuhou-round-card a{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid var(--border,rgba(0,0,0,.1));border-radius:12px;background:var(--surface,#fff);text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.sokuhou-round-card a{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid var(--border,rgba(0,0,0,.1));border-radius:11px;background:var(--surface,#fff);text-decoration:none;transition:border-color .15s,box-shadow .15s}
 .sokuhou-round-card a:hover{border-color:var(--accent,#4a6b5c);box-shadow:0 2px 12px rgba(0,0,0,.07)}
 .sokuhou-round-card-title{font-weight:700;color:var(--text,#111827)}
 .sokuhou-round-card-date{font-size:.9rem;color:var(--text-muted,#555)}
@@ -1549,7 +1549,7 @@ body.seo-editorial-preview-page .seo-editorial.seo-article-card .related-box-tit
 .sokuhou-disclaimer p{line-height:1.8}
 
 /* ===== 自己採点チェッカー ===== */
-.sokuhou-selfcheck{margin:22px 0 6px;padding:22px;border:1px solid var(--border,rgba(0,0,0,.1));border-radius:16px;background:linear-gradient(180deg,#f6f9f7,#ffffff)}
+.sokuhou-selfcheck{margin:22px 0 6px;padding:22px;border:1px solid var(--border,rgba(0,0,0,.1));border-radius:15px;background:linear-gradient(180deg,#f6f9f7,#ffffff)}
 .sokuhou-selfcheck-title{display:block;margin:0 0 6px;padding:0;border:0;font-size:1.3rem;font-weight:800;color:var(--text,#111827)}
 .sokuhou-selfcheck-lead{margin:0 0 16px;color:var(--text-muted,#555);line-height:1.8;font-size:.95rem}
 .sokuhou-selfcheck-form{display:flex;flex-direction:column;gap:10px;max-width:420px}
@@ -1561,7 +1561,7 @@ body.seo-editorial-preview-page .seo-editorial.seo-article-card .related-box-tit
 .sokuhou-pass-hint{margin:0;font-size:.9rem;color:var(--text-muted,#555)}
 .sokuhou-btn-primary{appearance:none;cursor:pointer;border:0;border-radius:10px;padding:13px 20px;font-size:1rem;font-weight:700;color:#fff;background:var(--accent,#4a6b5c)}
 .sokuhou-btn-primary:hover{filter:brightness(.95)}
-.sokuhou-result{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:18px 0 0;padding:16px 18px;border-radius:12px;background:#f1f5f3;border:1px solid var(--border,rgba(0,0,0,.08))}
+.sokuhou-result{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:18px 0 0;padding:16px 18px;border-radius:11px;background:#f1f5f3;border:1px solid var(--border,rgba(0,0,0,.08))}
 .sokuhou-result.is-pass{background:#e7f4ec;border-color:#bfe3cd}
 .sokuhou-result.is-border{background:#fbf1dc;border-color:#ecd9a8}
 .sokuhou-result.is-miss{background:#f7e9e9;border-color:#e9c6c6}
