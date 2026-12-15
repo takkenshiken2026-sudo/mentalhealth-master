@@ -351,7 +351,7 @@ def theme() -> dict[str, str]:
         "text": "#111111",
         "textMuted": "#555555",
         "border": "rgba(0, 0, 0, 0.09)",
-        "radius": "10px",
+        "radius": "9px",
         "navWidth": "1080px",
         "contentWidth": "1080px",
     }
