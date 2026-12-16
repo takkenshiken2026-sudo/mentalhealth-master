@@ -565,7 +565,7 @@ details.rich-detail summary{display:none}
 /* ===== MISSION COMPLETE POPUP ===== */
 .mission-popup-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
 .mission-popup-overlay.open{display:flex}
-.mission-popup{background:var(--bg2);border-radius:20px;padding:28px 24px 24px;max-width:400px;width:100%;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.35);animation:popup-in .38s cubic-bezier(.34,1.56,.64,1) both;max-height:90vh;overflow-y:auto}
+.mission-popup{background:var(--bg2);border-radius:19px;padding:28px 24px 24px;max-width:400px;width:100%;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.35);animation:popup-in .38s cubic-bezier(.34,1.56,.64,1) both;max-height:90vh;overflow-y:auto}
 @keyframes popup-in{from{transform:scale(.7) translateY(24px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
 .mission-popup-emoji{font-size:48px;margin-bottom:8px;display:block;animation:bounce-in .5s .2s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes bounce-in{from{transform:scale(0) rotate(-15deg)}to{transform:scale(1) rotate(0deg)}}
@@ -582,7 +582,7 @@ details.rich-detail summary{display:none}
 .mission-popup-share svg{width:15px;height:15px;fill:currentColor;flex-shrink:0}
 .mission-popup-close{font-size:14px;color:var(--text3);cursor:pointer;background:none;border:none;font-family:var(--font);padding:6px 12px;margin-top:2px}
 .mission-popup-close:hover{color:var(--text2)}
-.share-text-box{width:100%;min-height:92px;resize:vertical;border:1px solid var(--border2);border-radius:10px;background:var(--bg3);color:var(--text);font-size:13px;line-height:1.6;font-family:var(--font);padding:10px 12px;margin-bottom:10px;outline:none}
+.share-text-box{width:100%;min-height:92px;resize:vertical;border:1px solid var(--border2);border-radius:9px;background:var(--bg3);color:var(--text);font-size:13px;line-height:1.6;font-family:var(--font);padding:10px 12px;margin-bottom:10px;outline:none}
 .share-text-box:focus{background:#fff;border-color:var(--ink)}
 /* ===== FREQ STARS ===== */
 .freq-wrap{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;flex-shrink:0;min-width:0;height:18px}
@@ -949,7 +949,7 @@ details.rich-detail summary{display:none}
 .study-diary-timeline-popup .study-diary-timeline-list{
   flex:1 1 auto;min-height:clamp(200px,52vh,420px);margin:2px 0 6px;padding-right:6px;-webkit-overflow-scrolling:touch;overflow-y:auto}
 .study-diary-timeline-list{margin:4px 0 8px;padding-right:4px;-webkit-overflow-scrolling:touch}
-.study-diary-tl-item{border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:6px;background:var(--bg);cursor:pointer;text-align:left;transition:background .15s,border-color .15s}
+.study-diary-tl-item{border:1px solid var(--border);border-radius:9px;padding:8px 10px;margin-bottom:6px;background:var(--bg);cursor:pointer;text-align:left;transition:background .15s,border-color .15s}
 .study-diary-tl-item:hover{background:var(--bg3);border-color:var(--text3)}
 .study-diary-tl-item:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .study-diary-tl-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;margin-bottom:2px}
@@ -1434,7 +1434,7 @@ body.is-solving .site-footer{display:none!important}
 .exp-year-history::before{content:'この分野の類似問題の出題年：';flex:0 0 auto}
 .exp-year-pill{display:inline-block;background:var(--bg3);color:var(--text2);border-radius:3px;padding:1px 6px;font-family:var(--mono);font-size:11px;margin:1px;white-space:nowrap}
 /* Feedback badge on answer */
-.answer-feedback{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sub);font-weight:700;letter-spacing:.02em;margin-bottom:8px;padding:5px 14px;border-radius:20px}
+.answer-feedback{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sub);font-weight:700;letter-spacing:.02em;margin-bottom:8px;padding:5px 14px;border-radius:19px}
 .answer-feedback.correct{color:var(--green);background:var(--grn-s);border:1.5px solid var(--grn-b)}
 .answer-feedback.wrong{color:var(--red);background:var(--red-s);border:1.5px solid var(--red-b)}
 /* Score badges row */
@@ -1727,7 +1727,7 @@ body.is-solving .site-footer{display:none!important}
       <h1 class="page-title">メンタルヘルス・マネジメント検定II種の無料問題集</h1>
       <div class="page-sub">学習目的に合わせてモードを選んでください</div>
       <p class="site-notice-line" style="margin:6px 0 0;font-size:.8rem;line-height:1.6;color:var(--text2)"><strong style="color:var(--accent)"><svg class="notice-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>お知らせ</strong>（2026年11月24日）実践演習と一問一答の問題・解説をリニューアルしました。</p>
-      <!--COURSE_SWITCH_START--><nav class="course-switch" aria-label="対策する級（コース）を切り替える" style="display:flex;margin:14px 0 8px;border:1px solid var(--accent);border-radius:10px;overflow:hidden"><a class="course-switch-pill" href="https://mentalhealth-master.jp/self/" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;text-decoration:none;line-height:1.25;text-align:center;background:var(--bg);color:var(--accent)"><span style="font-weight:700;font-size:.9rem">III種</span><span style="font-size:.7rem;opacity:.85">セルフケアコース</span></a><span class="course-switch-pill course-switch-pill--current" aria-current="page" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;text-decoration:none;line-height:1.25;text-align:center;border-left:1px solid var(--accent);background:var(--accent);color:#fff"><span style="font-weight:700;font-size:.9rem">II種</span><span style="font-size:.7rem;opacity:.85">ラインケアコース</span></span><a class="course-switch-pill" href="https://mentalhealth-master.jp/master/" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;text-decoration:none;line-height:1.25;text-align:center;border-left:1px solid var(--accent);background:var(--bg);color:var(--accent)"><span style="font-weight:700;font-size:.9rem">I種</span><span style="font-size:.7rem;opacity:.85">マスターコース</span></a></nav><!--COURSE_SWITCH_END-->
+      <!--COURSE_SWITCH_START--><nav class="course-switch" aria-label="対策する級（コース）を切り替える" style="display:flex;margin:14px 0 8px;border:1px solid var(--accent);border-radius:9px;overflow:hidden"><a class="course-switch-pill" href="https://mentalhealth-master.jp/self/" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;text-decoration:none;line-height:1.25;text-align:center;background:var(--bg);color:var(--accent)"><span style="font-weight:700;font-size:.9rem">III種</span><span style="font-size:.7rem;opacity:.85">セルフケアコース</span></a><span class="course-switch-pill course-switch-pill--current" aria-current="page" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;text-decoration:none;line-height:1.25;text-align:center;border-left:1px solid var(--accent);background:var(--accent);color:#fff"><span style="font-weight:700;font-size:.9rem">II種</span><span style="font-size:.7rem;opacity:.85">ラインケアコース</span></span><a class="course-switch-pill" href="https://mentalhealth-master.jp/master/" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;text-decoration:none;line-height:1.25;text-align:center;border-left:1px solid var(--accent);background:var(--bg);color:var(--accent)"><span style="font-weight:700;font-size:.9rem">I種</span><span style="font-size:.7rem;opacity:.85">マスターコース</span></a></nav><!--COURSE_SWITCH_END-->
       
       
       

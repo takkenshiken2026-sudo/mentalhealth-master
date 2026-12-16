@@ -85,7 +85,7 @@ def course_switcher_html() -> str:
     return (
         "\n      <!--COURSE_SWITCH_START-->"
         '<nav class="course-switch" aria-label="対策する級（コース）を切り替える" '
-        'style="display:flex;margin:14px 0 8px;border:1px solid var(--accent);border-radius:10px;overflow:hidden">'
+        'style="display:flex;margin:14px 0 8px;border:1px solid var(--accent);border-radius:9px;overflow:hidden">'
         + "".join(segs)
         + "</nav><!--COURSE_SWITCH_END-->"
     )
