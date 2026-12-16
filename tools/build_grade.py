@@ -150,6 +150,19 @@ def _strip_absent_section_nav(site: Path) -> None:
 
 def _overlay_grade(site: Path, grade: Grade) -> None:
     shutil.copy2(grade.config_path, site / "site-config.json")
+    # ファビコン・アプリアイコン・OGP 画像は種ごとに用意したものを使う
+    # （II種の assets/brand が stage に残ると、副種でも「二種」のアイコンが出るため）。
+    # CI 環境に和文フォントが無くても崩れないよう、生成済み画像を grades/<id>/ に置いている。
+    grade_root = grade.config_path.parent
+    brand_src = grade_root / "assets" / "brand"
+    if brand_src.is_dir():
+        brand_dst = site / "assets" / "brand"
+        if brand_dst.is_dir():
+            shutil.rmtree(brand_dst)
+        shutil.copytree(brand_src, brand_dst)
+    ico_src = grade_root / "favicon.ico"
+    if ico_src.is_file():
+        shutil.copy2(ico_src, site / "favicon.ico")
     data_dst = site / "data"
     if data_dst.is_dir():
         shutil.rmtree(data_dst)

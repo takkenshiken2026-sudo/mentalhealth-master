@@ -2,6 +2,7 @@
   "_note": "III種（セルフケアコース）サイトルート。basePath '/self' 配下に公開する。fields（カテゴリ体系）は公式テキストの章立てに基づく暫定ドラフト。現行版の公式テキストに合わせて要確認。",
   "brandName": "メンタルヘルス三種対策",
   "brandMark": "M3",
+  "brandFaviconMark": "三種",
   "examName": "メンタルヘルス・マネジメント検定III種",
   "examGrade": "III種",
   "staticQuestionModes": ["past"],

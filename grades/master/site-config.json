@@ -2,6 +2,7 @@
   "_note": "I種（マスターコース）サイトルート。basePath '/master' 配下に公開する。I種は選択式に加えて論述（記述式）がある（hasEssay）。fields は公式テキストの章立てに基づく暫定ドラフト。現行版の公式テキストに合わせて要確認。",
   "brandName": "メンタルヘルス一種対策",
   "brandMark": "M1",
+  "brandFaviconMark": "一種",
   "examName": "メンタルヘルス・マネジメント検定I種",
   "examGrade": "I種",
   "pastCompositionNote": "問題は、本試験の過去問の出題形式・出題範囲を再現した問題で構成しています。",
