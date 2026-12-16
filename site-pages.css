@@ -33,7 +33,7 @@
   --accent-shadow: color-mix(in srgb, var(--accent) 12%, transparent);
   --green: #1a7a40;
   --r: 6px;
-  --r2: 9px;
+  --r2: 6px;
   --font: "Noto Sans JP", sans-serif;
   --sh: 0 1px 3px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
   --site-nav-w: 1080px;
