@@ -156,9 +156,76 @@ def favicon_top_line() -> str:
     return top
 
 
+def _center_text(draw, text: str, font, cx: float, cy: float, *, stroke: int, fill: str) -> None:
+    """和文は字形の上下に余白が出るため、実バウンディングボックスで中央寄せする。"""
+    bbox = draw.textbbox((0, 0), text, font=font, stroke_width=stroke)
+    tw = bbox[2] - bbox[0]
+    th = bbox[3] - bbox[1]
+    draw.text(
+        (cx - tw / 2 - bbox[0], cy - th / 2 - bbox[1]),
+        text,
+        fill=fill,
+        font=font,
+        stroke_width=stroke,
+        stroke_fill=fill,
+    )
+
+
+def _fit_font_box(draw, text: str, max_w: float, max_h: float, start_size: int, *, stroke_ratio: float):
+    from PIL import ImageFont
+
+    path = _resolve_font_path(bold=True)
+    size = max(6, start_size)
+    while size > 4:
+        font = ImageFont.truetype(path, size, index=0)
+        stroke = max(0, round(size * stroke_ratio))
+        bbox = draw.textbbox((0, 0), text, font=font, stroke_width=stroke)
+        if bbox[2] - bbox[0] <= max_w and bbox[3] - bbox[1] <= max_h:
+            return font, stroke
+        size -= 1
+    return ImageFont.truetype(path, 4, index=0), 0
+
+
+# 2行（上段「メンタル」＋下段マーク）にする最小サイズ。これ未満は上段が潰れて読めないのでマークのみ。
+FAVICON_TWO_LINE_MIN = 48
+# 描画は 4 倍で行い縮小する（小サイズでも輪郭をなめらかにするため）
+_SUPERSAMPLE = 4
+
+
 def render_favicon(size: int):
-    """全サイズ共通で、短いマーク（例「二種」）を角丸四角に大きく中央配置する。
-    小サイズ(Google検索・タブ)でも潰れず読めるよう、2行ロゴではなく単一マークにする。"""
+    """ブラウザタブ・Google 検索用のアイコン。Google 検索は丸い枠に入れて表示するため、
+    キャンバスいっぱいの円にして枠と形をそろえる。48px 以上は上段に「メンタル」、
+    下段にマーク（例「二種」）を置き、ヘッダーロゴと同じ構成で検定名を伝える。"""
+    from PIL import Image, ImageDraw
+
+    mark = favicon_mark()
+    top, _ = brand_logo_lines()
+    two_line = size >= FAVICON_TWO_LINE_MIN and bool(top) and len(top) <= 5
+    big = size * _SUPERSAMPLE
+    img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    draw.ellipse([0, 0, big - 1, big - 1], fill=theme_ink())
+    if two_line:
+        # 円の内側に収まる範囲（上段は弦が短いので幅を絞る）
+        top_font, top_stroke = _fit_font_box(
+            draw, top, big * 0.66, big * 0.20, int(big * 0.2), stroke_ratio=1 / 200
+        )
+        mark_font, mark_stroke = _fit_font_box(
+            draw, mark, big * 0.66, big * 0.34, int(big * 0.42), stroke_ratio=1 / 120
+        )
+        _center_text(draw, top, top_font, big / 2, big * 0.33, stroke=top_stroke, fill="#ffffff")
+        _center_text(draw, mark, mark_font, big / 2, big * 0.62, stroke=mark_stroke, fill="#ffffff")
+    else:
+        mark_font, mark_stroke = _fit_font_box(
+            draw, mark, big * 0.70, big * 0.40, int(big * 0.5), stroke_ratio=1 / 120
+        )
+        _center_text(draw, mark, mark_font, big / 2, big / 2, stroke=mark_stroke, fill="#ffffff")
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def render_app_icon(size: int):
+    """ホーム画面・アプリ用アイコン。短いマーク（例「二種」）を角丸四角に大きく中央配置する。
+    iOS は透明部分を黒で塗るため、ここは円にせず四角のままにする。"""
     from PIL import Image, ImageDraw
 
     mark = favicon_mark()
@@ -331,10 +398,10 @@ def write_brand_assets(site_root: Path | None = None) -> Path:
     render_favicon(16).save(out / "favicon-16.png", optimize=True)
     render_favicon(32).save(out / "favicon-32.png", optimize=True)
     render_favicon(48).save(out / "favicon-48.png", optimize=True)
-    render_favicon(180).save(out / "apple-touch-icon.png", optimize=True)
+    render_app_icon(180).save(out / "apple-touch-icon.png", optimize=True)
     # PWA（Web App Manifest）用アイコン
-    render_favicon(192).save(out / "icon-192.png", optimize=True)
-    render_favicon(512).save(out / "icon-512.png", optimize=True)
+    render_app_icon(192).save(out / "icon-192.png", optimize=True)
+    render_app_icon(512).save(out / "icon-512.png", optimize=True)
     render_og_image().save(out / "og-image.png", optimize=True)
     write_favicon_ico(root / "favicon.ico")
     return out
