@@ -1,7 +1,7 @@
 ---
 description: One-pass integration for q/ modes, footer nav, and terms index
 alwaysApply: false
-globs: site-config.json,index.html,site-pages.css,site-q-index.js,site-terms-index.js,tools/html_footer.py,tools/build_past_question_pages.py,tools/build_practice_ichimon_pages.py,tools/build_glossary_pages.py,tools/build_all.py,tools/apply_site_config.py,tools/validate_site_integration.py,tools/q_*.py,docs/integration-checklist.md,sites/**/*
+globs: site-config.json,index.html,site-pages.css,site-q-index.js,tools/html_footer.py,tools/build_past_question_pages.py,tools/build_practice_ichimon_pages.py,tools/build_all.py,tools/apply_site_config.py,tools/validate_site_integration.py,tools/q_*.py,docs/integration-checklist.md,sites/**/*
 ---
 
 # Site Integration
@@ -30,11 +30,6 @@ globs: site-config.json,index.html,site-pages.css,site-q-index.js,site-terms-ind
 - 実践・一問一答一覧は **`groupBy: category`** + `categoryOrder`（`site-config` の `fields` 順）
 - 一問一答を **年度別グループに戻さない**
 - 詳細・取り込み: **`docs/question-static-pages.md`** + **`.cursor/rules/practice-ichimon-static.mdc`**
-
-## 用語一覧
-
-- `terms_index_item_dict`: **`shortDef` と `definition`**
-- `site-terms-index.js`: **`item.shortDef || item.definition`**
 
 ## 作業手順
 

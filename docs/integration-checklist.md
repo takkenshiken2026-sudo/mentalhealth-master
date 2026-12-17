@@ -38,13 +38,9 @@
 | 非 current のリンク | `/q/index.html`, `/q/practice/index.html`, `/q/ichimon/index.html` |
 | ビルド順 | `build_past_question_pages.py` → **`build_practice_ichimon_pages.py`**（`build_all.py` に両方必須） |
 
-### 1.3 用語一覧
+### 1.3 用語一覧（廃止）
 
-| 層 | 正 |
-|----|-----|
-| `tools/build_glossary_pages.py` | `terms_index_item_dict` が **`shortDef` と `definition`** に同じ抜粋 |
-| `site-terms-index.js` | 表示は **`item.shortDef \|\| item.definition`** |
-| 再生成 | `build_glossary_pages.py`（`terms/index.html` の JSON を更新） |
+旧用語集は 2026-12 に廃止し、生成処理・ルールも削除済み。`/terms/` 以下は noindex の転送ページ（`build_terms_retire_redirects.py`）だけを残す。
 
 ### 1.4 コードの正本（テンプレ）
 
@@ -79,18 +75,9 @@ python3 tools/import_base_questions_to_ichimon_csv.py --keep-manual
 python3 tools/build_all.py
 ```
 
-### 1.6 HTML 図解（用語・問題解説）
+### 1.6 HTML 図解（廃止）
 
-| 項目 | 正 |
-|------|-----|
-| **データ** | `data/term_diagrams/{id}.json` |
-| **参照** | CSV 任意列 `diagram_id`（用語・過去問・実践・一問一答） |
-| **公開形態** | **記事内埋め込み**（図解専用の本番 URL は作らない） |
-| **用語** | `build_glossary_pages.py` → 定義の直後 |
-| **問題** | 契約のみ（[term-diagrams.md](./term-diagrams.md) §6）。未実装時は CSV に ID を書かない |
-| **同期** | `tools/term_diagram.py`, `site-pages.css`, 関連 `build_*.py` はマニフェスト対象 |
-| **検証** | `validate_csv.py` … 存在しない `diagram_id` は ERROR |
-| **デザイン** | `site-pages.css` の `.term-diagram-*` のみ（[term-diagrams.md](./term-diagrams.md) §6）。インライン色・サイト別 CSS 分叉は禁止 |
+用語図解の仕組み（`term_diagram.py`・`data/term_diagrams/`）は 2026-12 に削除済み。
 
 ### 1.7 ヘッダー・フッター（Site chrome）
 
@@ -150,18 +137,6 @@ python3 tools/sync_index_spa_from_template.py --target /path/to/site --apply-con
 
 非レスポンシブサイトの典型: **旧 `site-pages.css`（~1.6k 行）未同期** → `sync_from_template` + `build_all`。
 
-### 1.9 知識ハブ3種（比較・数値・誤答）の拡充
-
-| 項目 | 正 |
-|------|-----|
-| **本番目標** | **各 150〜153 件**（`comparisons.csv` / `numbers.csv` / `mistakes.csv`） |
-| **新規作成** | `scaffold_knowledge_hub_article.py --append` → 執筆 → `build_glossary_pages.py` |
-| **正本** | [knowledge-hub-article-templates.md](./knowledge-hub-article-templates.md) |
-| **検証** | `validate_csv.py` + `tools/knowledge_hub_rules.py` |
-| **Cursor** | `.cursor/rules/knowledge-hub-content.mdc` |
-
-50 件未満は WARN（ビルドは通る）。`related_terms` 未登録・JSON 不正は ERROR。
-
 ---
 
 ## 2. テンプレで直す手順（標準・1コマンド）
@@ -173,7 +148,7 @@ cd /path/to/exam-site-shell
 ### 2.1 編集するのは主にこれだけ
 
 1. **`site-config.json`** — `navigation.footer` の「過去問一覧」→ `q/index.html`（実践 URL にしない）
-2. **必要なら** `tools/html_footer.py` / `build_*.py` / `site-terms-index.js` / `build_glossary_pages.py`
+2. **必要なら** `tools/html_footer.py` / `build_*.py`
 3. **`index.html` フッターは原則触らない** — `apply_site_config` に任せる
 
 ### 2.2 必須コマンド（この順で1回）
@@ -187,7 +162,7 @@ python3 tools/build_all.py
 1. `validate_csv.py`
 2. `generate_brand_assets.py` … favicon / og-image
 3. **`apply_site_config.py`** … `index.html` の **INDEX_SEO_HEAD**（SNS/OGP）・フッター・`site-theme.css` 等
-4. 各 `build_*.py` … `q/`, `terms/`, `articles/`
+4. 各 `build_*.py` … `q/`, `articles/`（`terms/` は転送ページのみ）
 5. **`validate_site_integration.py`** … 本チェックリストの契約（SPA SEO マーカー含む）
 6. `validate_internal_links.py` ほか
 7. `prepare_public_site.sh` … `public_site/` 配置
@@ -204,10 +179,9 @@ python3 tools/validate_site_integration.py
 |-----|------|
 | `/q/index.html` | タブ3つ・過去問が current |
 | `/q/practice/index.html` | タブから過去問ハブへ遷移 |
-| `/terms/index.html` | 概要列が JS 適用後も非空 |
 | `/` | フッター「過去問一覧」→ `/q/index.html`（実践ではない） |
 | `/`（トップ） | ページソースに `og:title` / `twitter:title` が **自サイト名**（`INDEX_SEO_HEAD` あり） |
-| **375px 幅** | `/`, `articles/index.html`, `terms/index.html`, `q/index.html` … 横スクロールなし（[responsive-layout.md §6.2](./responsive-layout.md)） |
+| **375px 幅** | `/`, `articles/index.html`, `q/index.html` … 横スクロールなし（[responsive-layout.md §6.2](./responsive-layout.md)） |
 
 ---
 
@@ -245,7 +219,6 @@ python3 tools/validate_internal_links.py
 |------|------|------|
 | フッター過去問が遷移しない | `href` が `q/practice/...` と同じ | `site-config` → `q/index.html` → **`build_all`**（`apply_site_config` で index も更新） |
 | 過去問ハブにタブがない | `build_past` に `q_hub_links_html` 未挿入 | テンプレを直し本番にマージ → `build_all` |
-| 用語定義が全部空 | JSON に `shortDef` なし / JS が `shortDef` のみ | `build_glossary_pages.py` + `site-terms-index.js` → `build_all` |
 | 実践一覧で過去問フッターが効かない | 同上（実践 URL を指している） | §1.1 |
 | 実践一覧で 0 件 / 過去問フィルタが効く | URL の `?status=exempt` 等・statusFilters 不一致 | `INDEX_CONFIG` は wrong/bookmark のみ → `build_all` |
 | 実践・一問一答 件数が少ない | CSV がサンプルのみ・ORIG 未取り込み | §1.5 取り込み → `build_all` |

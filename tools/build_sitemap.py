@@ -23,10 +23,6 @@ from tools.page_dates import shared as page_dates  # noqa: E402
 from tools.sitemap_utils import SitemapEntry, iso_date, write_sitemap  # noqa: E402
 
 GUIDE_CSV = ROOT / "data" / "guide_articles.csv"
-GLOSSARY_CSV = ROOT / "data" / "glossary_terms.csv"
-COMPARE_CSV = ROOT / "data" / "comparisons.csv"
-NUMBERS_CSV = ROOT / "data" / "numbers.csv"
-MISTAKES_CSV = ROOT / "data" / "mistakes.csv"
 
 
 def norm(value: str | None) -> str:
@@ -45,87 +41,6 @@ def guide_lastmod_by_slug() -> dict[str, str]:
         d = content_date_from_row(row)
         if d:
             out[slug] = d
-    return out
-
-
-def _glossary_slug_file(row: dict[str, str], used: dict[str, str]) -> str:
-    from tools.build_glossary_pages import term_slug
-
-    term = norm(row.get("term"))
-    legacy_slug = norm(row.get("slug")) or norm(row.get("url_slug"))
-    if legacy_slug:
-        slug_file = f"{legacy_slug}.html"
-        used[slug_file] = term
-        return slug_file
-    slug_file = term_slug(term, used) + ".html"
-    return slug_file
-
-
-def glossary_lastmod_by_rel() -> dict[str, str]:
-    out: dict[str, str] = {}
-    if not GLOSSARY_CSV.is_file():
-        return out
-    text = GLOSSARY_CSV.read_text(encoding="utf-8-sig")
-    used: dict[str, str] = {}
-    for row in csv.DictReader(text.splitlines()):
-        if not norm(row.get("term")):
-            continue
-        slug_file = _glossary_slug_file(row, used)
-        d = content_date_from_row(row)
-        if d:
-            out[f"terms/{slug_file}"] = d
-    return out
-
-
-def _compare_slug_file(row: dict[str, str], used: dict[str, str], line: int) -> str:
-    from tools.build_compare_pages import compare_slug
-
-    title = norm(row.get("title"))
-    legacy_slug = norm(row.get("slug"))
-    if legacy_slug:
-        slug_file = f"{legacy_slug}.html"
-        used[slug_file] = title
-        return slug_file
-    return compare_slug(title, used) + ".html"
-
-
-def compare_lastmod_by_rel() -> dict[str, str]:
-    out: dict[str, str] = {}
-    if not COMPARE_CSV.is_file():
-        return out
-    text = COMPARE_CSV.read_text(encoding="utf-8-sig")
-    used: dict[str, str] = {}
-    for i, row in enumerate(csv.DictReader(text.splitlines()), start=2):
-        if not norm(row.get("title")):
-            continue
-        slug_file = _compare_slug_file(row, used, i)
-        d = content_date_from_row(row)
-        if d:
-            out[f"terms/compare/{slug_file}"] = d
-    return out
-
-
-def hub_lastmod_by_rel(csv_path: Path, rel_prefix: str, slug_prefix: str) -> dict[str, str]:
-    from tools.build_numbers_mistakes_pages import hub_slug
-
-    out: dict[str, str] = {}
-    if not csv_path.is_file():
-        return out
-    text = csv_path.read_text(encoding="utf-8-sig")
-    used: dict[str, str] = {}
-    for row in csv.DictReader(text.splitlines()):
-        title = norm(row.get("title"))
-        if not title:
-            continue
-        legacy_slug = norm(row.get("slug"))
-        if legacy_slug:
-            slug_file = f"{legacy_slug}.html"
-            used[slug_file] = title
-        else:
-            slug_file = hub_slug(title, used, prefix=slug_prefix) + ".html"
-        d = content_date_from_row(row)
-        if d:
-            out[f"{rel_prefix}/{slug_file}"] = d
     return out
 
 
@@ -168,7 +83,7 @@ def add_home(entries: list[SitemapEntry], base: str) -> None:
 def _nav_has(key: str) -> bool:
     """site-config.json の navigation（header/footer）に該当キーがあるか。
 
-    用語解説(terms)・試験ガイド(articles) を持たない種では、ページが
+    試験ガイド(articles) を持たない種では、ページが
     生成されていてもサイトマップに載せない（空/非掲載ページの index 化を防ぐ）。
     navigation が読めない場合は従来どおり掲載する（True）。
     """
@@ -187,9 +102,7 @@ def _nav_has(key: str) -> bool:
 def collect_entries(base: str) -> list[SitemapEntry]:
     entries: list[SitemapEntry] = []
     guide_dates = guide_lastmod_by_slug()
-    csv_dates = {
-        **glossary_lastmod_by_rel(),
-    }
+    csv_dates: dict[str, str] = {}
 
     add_home(entries, base)
     static_pages = ["about.html", "privacy.html", "related-sites.html"]
@@ -212,14 +125,6 @@ def collect_entries(base: str) -> list[SitemapEntry]:
         for path in sorted(qroot.rglob("index.html")):
             if path == qroot / "index.html":
                 continue
-            add_file(entries, base, path.relative_to(ROOT).as_posix(), csv_dates=csv_dates)
-
-    terms_root = ROOT / "terms"
-    if terms_root.is_dir() and _nav_has("terms"):
-        add_file(entries, base, "terms/index.html", csv_dates=csv_dates)
-        for path in sorted(terms_root.glob("*/index.html")):
-            add_file(entries, base, path.relative_to(ROOT).as_posix(), csv_dates=csv_dates)
-        for path in sorted(terms_root.glob("g-*.html")):
             add_file(entries, base, path.relative_to(ROOT).as_posix(), csv_dates=csv_dates)
 
     sokuhou_root = ROOT / "kaitou-sokuhou"

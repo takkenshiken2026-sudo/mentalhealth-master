@@ -28,11 +28,9 @@ def main() -> int:
     print()
     print("Foundation build complete.")
     print("- site-config.json → site-config.js, site-theme.css, robots.txt")
-    print("- data/*.csv ready for guide/glossary generators")
+    print("- data/*.csv ready for guide generators")
     print()
-    print("Next: SEO pages (terms, guides, past q static) without touching quiz JS:")
-    print("  python3 tools/build_seo_pipeline.py")
-    print("  or: python3 tools/build_all.py")
+    print("Next: python3 tools/build_all.py")
     print("Full (WARNING: regenerates quiz JS): EXAM_SITE_FULL_BUILD=1 python3 tools/build_all.py")
     return 0
 

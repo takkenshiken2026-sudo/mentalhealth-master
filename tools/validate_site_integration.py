@@ -130,54 +130,6 @@ def _q_index(q_index: Path) -> list[Issue]:
     return issues
 
 
-def _terms_index(terms_index: Path) -> list[Issue]:
-    if not terms_index.is_file():
-        return []
-    text = terms_index.read_text(encoding="utf-8")
-    m = re.search(
-        r'<script[^>]+id="terms-index-data"[^>]*>(.*?)</script>',
-        text,
-        flags=re.S | re.I,
-    )
-    if not m:
-        return [Issue("terms/index.html: #terms-index-data がありません（build_glossary_pages を実行）")]
-    try:
-        data = json.loads(m.group(1).strip())
-    except json.JSONDecodeError as e:
-        return [Issue(f"terms/index.html: terms-index-data の JSON が不正: {e}")]
-    if not isinstance(data, list):
-        return [Issue("terms/index.html: terms-index-data は配列である必要があります")]
-    missing: list[str] = []
-    for item in data:
-        if not isinstance(item, dict):
-            continue
-        term = str(item.get("term") or "?")
-        short_def = str(item.get("shortDef") or "").strip()
-        definition = str(item.get("definition") or "").strip()
-        if not short_def and not definition:
-            missing.append(term)
-    if missing:
-        preview = ", ".join(missing[:5])
-        more = f" 他{len(missing) - 5}件" if len(missing) > 5 else ""
-        return [
-            Issue(
-                f"terms/index.html: shortDef/definition が空の用語があります（{preview}{more}）"
-            )
-        ]
-    return []
-
-
-def _terms_js(js_path: Path) -> Issue | None:
-    if not js_path.is_file():
-        return Issue("site-terms-index.js がありません")
-    text = js_path.read_text(encoding="utf-8")
-    if "shortDef || item.definition" not in text and "item.shortDef || item.definition" not in text:
-        return Issue(
-            "site-terms-index.js: 概要列は item.shortDef || item.definition で表示してください"
-        )
-    return None
-
-
 def _csv_row_count(path: Path, *, skip_invalid: bool = False) -> int:
     if not path.is_file():
         return 0

@@ -1,6 +1,6 @@
-# SEO 記事タイポグラフィ（試験ガイド・用語解説・知識ハブ）
+# SEO 記事タイポグラフィ（試験ガイド）
 
-試験ガイド（`/articles/`）・用語解説（`/terms/g-*.html`）・知識ハブ詳細（比較 / 数値 / 誤答）の**読みやすさ**は、HTML テンプレートではなく **`seo-editorial.css`** で調整します。
+試験ガイド（`/articles/`）の**読みやすさ**は、HTML テンプレートではなく **`seo-editorial.css`** で調整します。
 
 サイト共通の `site-pages.css` / `site-theme.css` はナビ・一覧・演習 UI も共有するため、SEO 長文だけを触る場合は本レイヤーを使います。
 
@@ -11,10 +11,6 @@
 | 種別 | body class | 生成スクリプト |
 |------|------------|----------------|
 | 試験ガイド詳細 | `guide-article-page` | `tools/build_article_pages.py` |
-| 用語解説詳細 | `term-article-page` | `tools/build_glossary_pages.py` |
-| 比較・整理表 | `compare-article-page` | `tools/build_compare_pages.py` |
-| 数値・期限早見 | `numbers-article-page` | `tools/build_numbers_mistakes_pages.py` |
-| よくある誤答 | `mistakes-article-page` | `tools/build_numbers_mistakes_pages.py` |
 
 記事本体には `<article class="seo-article-card article-body seo-editorial">` が付きます。
 
@@ -83,9 +79,6 @@ shell で確認後、各サイトで該当ビルドを実行:
 
 ```bash
 python3 tools/build_article_pages.py
-python3 tools/build_glossary_pages.py
-python3 tools/build_compare_pages.py
-python3 tools/build_numbers_mistakes_pages.py
 ```
 
 ---

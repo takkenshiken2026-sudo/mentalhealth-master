@@ -182,5 +182,4 @@ python3 tools/stress_config_build.py   # 任意
 
 - [site-chrome.md](./site-chrome.md) — ヘッダー・フッター統一
 - [seo-article-guidelines.md](./seo-article-guidelines.md) — 目次 2 列 / 1 列、本文幅
-- [term-diagrams.md](./term-diagrams.md) — 図解は `site-pages.css` の `.term-diagram-*` のみ
 - `tools/stress_config_build.py` — 長名称ストレスビルド

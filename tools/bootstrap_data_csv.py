@@ -5,15 +5,10 @@
 from __future__ import annotations
 
 import csv
-import hashlib
-import json
-import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-CHECKLIST = ROOT / "docs" / "glossary-terms-checklist.csv"
 
 GUIDE_HEADER = [
     "slug",
@@ -55,18 +50,6 @@ GUIDE_HEADER = [
     "related_links",
 ]
 
-GLOSSARY_HEADER = [
-    "term",
-    "reading",
-    "category",
-    "tags",
-    "short_def",
-    "definition",
-    "related_terms",
-    "legal_basis",
-    "importance",
-    "explanation",
-]
 
 OFFICIAL_SOURCES = (
     "試験のご紹介（公式）|https://www.mental-health.ne.jp/about/;"
@@ -89,40 +72,6 @@ def write_csv(path: Path, header: list[str], rows: list[dict[str, str]]) -> None
         for row in rows:
             w.writerow({k: row.get(k, "") for k in header})
 
-
-def bootstrap_glossary() -> int:
-    if not CHECKLIST.is_file():
-        print(f"skip glossary: {CHECKLIST} not found", file=sys.stderr)
-        return 0
-    rows_out: list[dict[str, str]] = []
-    with CHECKLIST.open(encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            term = (row.get("用語") or "").strip()
-            if not term:
-                continue
-            category = (row.get("カテゴリ") or "").strip()
-            definition = (row.get("解説") or "").strip()
-            short = definition.split("。")[0] + "。" if definition else term
-            if len(short) > 120:
-                short = short[:117] + "…"
-            rows_out.append(
-                {
-                    "term": term,
-                    # フェーズ1: checklist に読みがないため term を仮置き（フェーズ3でひらがな整備）
-                    "reading": term,
-                    "category": category,
-                    "tags": category,
-                    "short_def": short,
-                    "definition": definition,
-                    "related_terms": "",
-                    "legal_basis": "",
-                    "importance": "A",
-                    "explanation": definition[:500] if definition else short,
-                }
-            )
-    write_csv(DATA / "glossary_terms.csv", GLOSSARY_HEADER, rows_out)
-    print(f"wrote glossary_terms.csv ({len(rows_out)} rows)")
-    return len(rows_out)
 
 
 def article_row(
@@ -400,12 +349,9 @@ def bootstrap_quiz_stubs() -> None:
 
 
 def main() -> int:
-    n = bootstrap_glossary()
     bootstrap_guide_articles()
     bootstrap_quiz_stubs()
     print("bootstrap_data_csv: done")
-    if n == 0:
-        return 1
     return 0
 
 

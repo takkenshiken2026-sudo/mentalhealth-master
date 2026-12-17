@@ -40,13 +40,12 @@
 
 - `scroll-margin-top: var(--seo-scroll-anchor-offset)`
 - 余白（`--seo-scroll-anchor-gutter`）: PC **24〜40px**、タブレット 28px、モバイル 24px
-- 知識ハブ（用語・比較等）は `--seo-hub-tabs-sticky-h` を加算
 
 ### 内部リンク（デザイン）
 
 | 種別 | 見た目 |
 |------|--------|
-| **関連記事・知識ハブ・関連用語・過去問**（`.related-link`） | **カード型**: 白背景、左 3px アクセント、右 **→**、ホバーで薄青 + 軽シャドウ + 矢印が右に |
+| **関連記事・過去問**（`.related-link`） | **カード型**: 白背景、左 3px アクセント、右 **→**、ホバーで薄青 + 軽シャドウ + 矢印が右に |
 | **目次** | 太字 + アクセント下線、ホバーで薄青ハイライト |
 | **本文インライン**（用語自動リンク等） | 青系 + 太字 + 下線（ホバーでアクセント色） |
 | **信頼性パネル内参照** | 青 + 下線（カード型にしない） |
@@ -59,11 +58,8 @@
 
 | 機能 | 内容 |
 |------|------|
-| ガイド → 知識ハブ | 末尾に用語一覧・比較・数値・誤答・過去問演習（+ 分野一致時は分野ハブ） |
-| ガイド本文 → 用語 | `term_hrefs_for_auto_link` + `seo_body_markup.py`（初出のみ、記事最大12 / セクション3） |
-| 用語 → 過去問 | `find_past_questions_for_term` セクション + 目次 |
-| 用語「次に確認」 | 比較・数値・誤答タブへのリンク追加 |
-| ハブ関連用語 | CSV 不足時 **同分野用語**でフォールバック（`related_terms_box_html`） |
+| ガイド → 過去問 | 末尾に過去問演習への導線 |
+| ガイド本文 → 用語 | 旧用語集の廃止に伴い停止（`seo_body_markup.py` の受け口のみ残存） |
 
 ---
 
@@ -89,14 +85,10 @@ python3 tools/audit_editorial_quality.py
 |----------|------|
 | `seo-editorial.css` | 記事 UI 正本 |
 | `tools/seo_editorial_chrome.py` | CSS バージョン・head リンク |
-| `tools/knowledge_hub_seo.py` | 要点・FAQ・品質パネル HTML |
+| `tools/article_html.py` | 要点・FAQ HTML |
 | `tools/internal_links.py` | 内部リンク生成 |
 | `tools/seo_body_markup.py` | 本文マークアップ + 用語自動リンク |
-| `tools/glossary_past_questions.py` | 用語↔過去問 |
 | `tools/build_article_pages.py` | ガイド |
-| `tools/build_glossary_pages.py` | 用語（`load_glossary_entries` 含む） |
-| `tools/build_compare_pages.py` | 比較（`HEAD_FONTS`→`seo_editorial_head_fonts` 修正済） |
-| `tools/build_numbers_mistakes_pages.py` | 数値・誤答（同上） |
 | `tools/build_seo_editorial_preview.py` | プレビュー |
 
 ### 品質ゲート

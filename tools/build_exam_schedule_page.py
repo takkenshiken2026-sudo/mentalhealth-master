@@ -38,7 +38,7 @@ from tools.html_footer import (  # noqa: E402
     site_page_wrap_close,
     site_page_wrap_open,
 )
-from tools.knowledge_hub_seo import faq_section_html  # noqa: E402
+from tools.article_html import faq_section_html  # noqa: E402
 from tools.seo_body_markup import seo_section_body_html  # noqa: E402
 from tools.seo_editorial_chrome import (  # noqa: E402
     seo_brand_asset_tags,

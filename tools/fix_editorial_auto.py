@@ -16,10 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.build_glossary_pages import lookup_key, make_term_lookup  # noqa: E402
 from tools.editorial_quality import (  # noqa: E402
     CONCRETENESS_RE,
-    EDITORIAL_GENERIC_PHRASES,
     READABILITY_FRAGMENTS,
     duplicate_faq_answers,
     is_published_guide,
@@ -27,17 +25,12 @@ from tools.editorial_quality import (  # noqa: E402
     split_paragraphs,
     split_semicolon,
 )
-from tools.glossary_term_rules import LAW_CATEGORY_KEYWORDS  # noqa: E402
 from tools.related_links import parse_related_link_token  # noqa: E402
 
 TODAY = date.today().isoformat()
-SKIP_READABILITY_COLS = frozenset({"legal_basis", "term", "category", "primary_sources"})
 READABILITY_MAP = {frag: hint for frag, hint in READABILITY_FRAGMENTS}
 SENT_SPLIT_RE = re.compile(r"([。！？\n])")
 MULTI_PERIOD_RE = re.compile(r"。{2,}")
-LAW_BASIS_RE = re.compile(
-    r"[^\s、。；;]+(?:法|令|政令|規則|条例|施行規則)[^\s、。；;]*(?:第\d+条(?:の\d+)?(?:第\d+項)?(?:の\d+)?)?"
-)
 ACTION_PAD = "を公式要項と照合して確認する"
 FAQ_PADS = (
     "条文番号と要件をメモに書き出して確認する。",
@@ -46,18 +39,6 @@ FAQ_PADS = (
     "関連用語ハブと比較ページへ進んで定着を確認する。",
 )
 
-
-def dedupe_generic_prose(text: str, *, term: str, min_len: int = 0) -> str:
-    original = norm(text)
-    out = original
-    for phrase in EDITORIAL_GENERIC_PHRASES:
-        out = out.replace(phrase, "")
-    out = norm(out)
-    if min_len and len(out) < min_len:
-        out = original
-    if min_len and len(out) < min_len:
-        out = out.rstrip("。") + f"。{_term_label(term)}は公式要項と照合してください。"
-    return out
 
 
 def normalize_prose(text: str) -> str:
@@ -194,20 +175,6 @@ def ensure_concreteness(text: str, *, term: str = "") -> str:
     return text.rstrip("。") + "。" + tail
 
 
-def ensure_explanation_exam(expl: str, term: str) -> str:
-    if not expl:
-        return expl
-    if term in expl or "選択肢" in expl or "試験" in expl:
-        return expl
-    return expl.rstrip("。") + f"。試験では{term}の定義と選択肢の論点を区別して出題されます。"
-
-
-def fix_related_terms(row: dict[str, str]) -> None:
-    term = norm(row.get("term"))
-    items = split_semicolon(norm(row.get("related_terms")))
-    items = [x for x in items if x and x != term]
-    row["related_terms"] = ";".join(dict.fromkeys(items))
-
 
 def short_label(text: str, *, limit: int = 30) -> str:
     base = (text or "").split("【")[0].split("｜")[0].strip()
@@ -226,17 +193,6 @@ def _similar_ratio(a: str, b: str) -> float:
     return common / max(len(a), len(b))
 
 
-def _mistake_snippet(mistakes: str, short_def: str, term: str) -> str:
-    m = norm(mistakes)
-    sd = norm(short_def)
-    if not m:
-        return f"{term}の要件を条文どおりに確認せず一般常識で判断する"
-    first = split_semicolon(m)[0] if ";" in m else m.split("。")[0]
-    first = first.strip()
-    if sd and (_similar_ratio(first, sd) > 0.55 or first in sd or sd in first):
-        return f"{term}を定義と混同する、または数値・期限・主体の読み落とし"
-    return _clip(first, 90)
-
 
 FAQ_MIN_TAIL = (
     "試験要項の条文番号をメモに書き出して確認する。",
@@ -249,15 +205,6 @@ FAQ_MIN_TAIL = (
 def _term_label(term: str, *, limit: int = 12) -> str:
     return short_label(term, limit=limit)
 
-
-def _clip_short_def(row: dict[str, str], *, limit: int = 45) -> str:
-    term = norm(row.get("term"))
-    raw = norm(row.get("short_def")) or norm(row.get("definition"))
-    if term and term in raw:
-        raw = raw.replace(term, "").strip("「」、。 ")
-    if raw.startswith("は"):
-        raw = raw[1:].lstrip()
-    return _clip(raw or norm(row.get("definition")), limit)
 
 
 FAQ_EXTRA = (
@@ -278,30 +225,6 @@ def _pad_faq(body: str, *, index: int, term: str = "") -> str:
         body += " 試験要項の最新版も確認。"
     return body
 
-
-def _glossary_faq_body(row: dict[str, str], *, index: int, question: str) -> str:
-    term = norm(row.get("term")) or "本用語"
-    label = _term_label(term)
-    short_def = _clip_short_def(row, limit=45)
-    mis = _mistake_snippet(norm(row.get("common_mistakes")), short_def, term)
-    exam_pts = split_semicolon(norm(row.get("exam_points")))
-    related = split_semicolon(norm(row.get("related_terms")))
-    legal = norm(row.get("legal_basis"))
-    q = short_label(question or f"{term}について", limit=36)
-    pt = exam_pts[index % len(exam_pts)] if exam_pts else "条文・数値・主体の読み取り"
-    rel = related[index % len(related)] if related else "関連論点"
-    roles = ("定義", "出題", "誤答", "比較")
-    pt_clip = _clip(pt, 65)
-    mis = _distinct_mis(mis, term, pt_clip, *(exam_pts[:2] if exam_pts else ()))
-    if index == 0:
-        body = f"「{q}」への答え：{label}は{short_def}。根拠は{legal or '関連法令'}。"
-    elif index == 1:
-        body = f"「{label}」の{roles[1]}：{pt_clip}。四択では主語と効果を分離する。"
-    elif index == 2:
-        body = f"「{label}」の{roles[2]}：{mis}。一語差に注意。"
-    else:
-        body = f"「{label}」の{roles[3]}：「{rel}」と compare / numbers で整理する。"
-    return _pad_faq(body, index=index, term=term)
 
 
 def _guide_faq_body(row: dict[str, str], *, index: int, question: str) -> str:
@@ -347,25 +270,6 @@ def _guide_faq_body(row: dict[str, str], *, index: int, question: str) -> str:
     return _pad_faq(body, index=index, term=topic)
 
 
-def _distinct_mis(mis: str, term: str, *refs: str) -> str:
-    generic = "定義と混同する、または主体・期限・数値の読み落とし"
-    if not mis:
-        return generic
-    for ref in refs:
-        ref = norm(ref)
-        if not ref:
-            continue
-        if _similar_ratio(mis, ref) > 0.45 or mis in ref or ref in mis:
-            return generic
-    return _clip(mis, 70)
-
-
-def _distinct_exam_point(exam_pts: list[str], *, index: int) -> str:
-    if not exam_pts:
-        return "条文・数値・主体の読み取り"
-    pt = exam_pts[index % len(exam_pts)]
-    return _clip(pt, 65)
-
 
 FAQ_LEN_FILL = (
     " 観点A：条文番号を確認。",
@@ -390,84 +294,22 @@ def _ensure_faq_answer_lengths(
         row[col] = normalize_prose(body)
 
 
-def _force_glossary_faqs(row: dict[str, str]) -> None:
-    term = norm(row.get("term")) or "本用語"
-    label = _term_label(term)
-    short_def = _clip_short_def(row, limit=45)
-    exam_pts = split_semicolon(norm(row.get("exam_points")))
-    related = split_semicolon(norm(row.get("related_terms")))
-    legal = norm(row.get("legal_basis")) or "関連法令"
-    pt = _distinct_exam_point(exam_pts, index=0)
-    full_def = _clip(norm(row.get("short_def")) or norm(row.get("definition")), 80)
-    if (
-        label in pt
-        or _similar_ratio(pt, short_def) > 0.38
-        or _similar_ratio(pt, full_def) > 0.38
-        or (legal not in {"", "関連法令"} and legal in pt)
-    ):
-        pt = "四択では要件・効果・主体を分離する"
-    pt2 = _distinct_exam_point(exam_pts, index=1) if len(exam_pts) > 1 else "過去問で頻出する例外規定"
-    if _similar_ratio(pt2, pt) > 0.5 or _similar_ratio(pt2, short_def) > 0.5:
-        pt2 = "四択では効果と前提条件を分けて読む"
-    mis_raw = _mistake_snippet(norm(row.get("common_mistakes")), short_def, term)
-    if term in mis_raw or label in mis_raw:
-        mis = "定義と混同する、または主体・期限・数値の読み落とし"
-    else:
-        mis = _distinct_mis(mis_raw, term, pt, pt2, short_def, legal)
-    rel = related[0] if related else "関連論点"
-    rel2 = related[1] if len(related) > 1 else "比較論点"
-    if rel2 == rel:
-        rel2 = "比較論点"
-    blocks = (
-        f"【1】定義：{label}は{short_def}。根拠は{legal}。",
-        f"【2】出題：{pt}。",
-        f"【3】誤答：{mis}。",
-        f"【4】比較：「{rel}」と「{rel2}」を compare で整理する。",
-    )
-    for i, block in enumerate(blocks, start=1):
-        row[f"faq_{i}_answer"] = normalize_prose(
-            apply_readability(_pad_faq(block, index=i - 1, term=term))
-        )
 
-
-def _dedupe_glossary_faqs(row: dict[str, str]) -> None:
-    tags = ("〈定義〉", "〈出題〉", "〈誤答〉", "〈比較〉")
-    for attempt in range(8):
-        answers = [norm(row.get(f"faq_{i}_answer")) for i in range(1, 5)]
-        if not duplicate_faq_answers(answers):
-            return
-        _force_glossary_faqs(row)
-        if attempt >= 1:
-            for i, tag in enumerate(tags, start=1):
-                col = f"faq_{i}_answer"
-                body = norm(row.get(col))
-                if not body.startswith(tag):
-                    row[col] = normalize_prose(tag + body)
-    _ensure_faq_answer_lengths(row, count=4, term=norm(row.get("term")))
-
-
-def fix_faq_answers(row: dict[str, str], *, prefix: str = "faq_", glossary: bool = False) -> None:
+def fix_faq_answers(row: dict[str, str], *, prefix: str = "faq_") -> None:
     questions = [norm(row.get(f"{prefix}{i}_question")) for i in range(1, 5)]
-    faq_count = 4 if glossary else 3
+    faq_count = 3
     existing = [norm(row.get(f"{prefix}{i}_answer")) for i in range(1, faq_count + 1)]
     if not any(questions) and not any(existing):
         return
-    if not glossary:
-        combined = "".join(questions[:faq_count] + existing)
-        readability_frags = tuple(frag for frag, _ in READABILITY_FRAGMENTS if frag != "当該")
-        if (
-            all(len(a) >= 100 for a in existing if a)
-            and not duplicate_faq_answers(existing)
-            and not any(frag in combined for frag in readability_frags)
-        ):
-            return
-    term = norm(row.get("term"))
-    slug = norm(row.get("slug"))
-    if glossary:
-        _force_glossary_faqs(row)
-        _dedupe_glossary_faqs(row)
-        _ensure_faq_answer_lengths(row, count=faq_count, prefix=prefix, term=term)
+    combined = "".join(questions[:faq_count] + existing)
+    readability_frags = tuple(frag for frag, _ in READABILITY_FRAGMENTS if frag != "当該")
+    if (
+        all(len(a) >= 100 for a in existing if a)
+        and not duplicate_faq_answers(existing)
+        and not any(frag in combined for frag in readability_frags)
+    ):
         return
+    slug = norm(row.get("slug"))
     builder = _guide_faq_body
     guide_uniq = (
         f"{slug or 'guide'}の公式数値表で確認する。",
@@ -498,40 +340,6 @@ def fix_faq_answers(row: dict[str, str], *, prefix: str = "faq_", glossary: bool
         row, count=faq_count, prefix=prefix, term=norm(row.get("title")) or slug
     )
 
-
-def infer_legal_basis(row: dict[str, str]) -> None:
-    if norm(row.get("legal_basis")):
-        return
-    category = norm(row.get("category"))
-    importance = norm(row.get("importance"))
-    if importance not in {"A", "S"}:
-        return
-    if not any(k in category for k in LAW_CATEGORY_KEYWORDS):
-        return
-    best = ""
-    for col in ("definition", "explanation", "term_detail_body", "short_def", "exam_points"):
-        text = norm(row.get(col))
-        for match in LAW_BASIS_RE.finditer(text):
-            cand = match.group(0).strip()
-            if len(cand) > len(best):
-                best = cand
-    if best:
-        row["legal_basis"] = best
-        return
-    if "宅建業法" in category:
-        row["legal_basis"] = "宅地建物取引業法"
-    elif "関係法令" in category:
-        m = LAW_BASIS_RE.search(norm(row.get("definition")))
-        if m:
-            row["legal_basis"] = m.group(0)
-        elif "有害" in category:
-            row["legal_basis"] = "労働安全衛生法"
-        else:
-            row["legal_basis"] = "労働安全衛生関連法令"
-    elif "法令上の制限" in category:
-        m = LAW_BASIS_RE.search(norm(row.get("definition")))
-        if m:
-            row["legal_basis"] = m.group(0)
 
 
 def fix_guide_related_links(
@@ -588,21 +396,6 @@ def fix_guide_related_links(
         _ = genre
     row["related_links"] = ";".join(dict.fromkeys(picked))
 
-
-def fix_hub_usage_guide(row: dict[str, str]) -> None:
-    if norm(row.get("genre")) != "用語ハブ活用法":
-        return
-    tail = "用語一覧は /terms/ から分野別に開き、比較表で関連論点を整理してください。"
-    for n in range(1, 8):
-        col = f"section_{n}_body"
-        text = norm(row.get(col))
-        if not text:
-            continue
-        if "terms/" not in text and "用語解説" not in text:
-            row[col] = split_long_sentences(
-                normalize_prose(text.rstrip("。") + "。" + tail),
-                max_chars=80,
-            )
 
 
 def fix_guide_sections(row: dict[str, str]) -> None:
@@ -708,80 +501,6 @@ def fix_meta_description(row: dict[str, str]) -> None:
             break
 
 
-def fix_glossary_rows(rows: list[dict[str, str]], *, header: list[str]) -> int:
-    entries = [{"term": norm(r["term"]), "slug_file": "g-dummy.html"} for r in rows if norm(r.get("term"))]
-    lookup = make_term_lookup(entries)
-    changed = 0
-    prose_cols = (
-        "short_def",
-        "definition",
-        "explanation",
-        "article_lead",
-        "term_detail_body",
-        "common_mistakes",
-        "memory_tip",
-    )
-    for row in rows:
-        before = {k: row.get(k, "") for k in row}
-        term = norm(row.get("term"))
-        fix_related_terms(row)
-        infer_legal_basis(row)
-        if "fact_checked_at" in header and not norm(row.get("fact_checked_at")):
-            row["fact_checked_at"] = TODAY
-        for col in prose_cols:
-            text = norm(row.get(col))
-            if not text:
-                continue
-            text = apply_readability(text) if col not in SKIP_READABILITY_COLS else text
-            min_len = {"definition": 50, "explanation": 80, "article_lead": 60}.get(col, 0)
-            text = dedupe_generic_prose(text, term=term, min_len=min_len)
-            text = split_long_sentences(text, max_chars=72)
-            if col == "definition" and len(text) < 50:
-                text = text.rstrip("。") + f"。{_term_label(term)}の定義は公式テキストで確認してください。"
-            if col == "term_detail_body" and len(text) < 180:
-                text = text.rstrip("。") + "。試験対策では関連用語と条文を併せて確認してください。"
-            if col in {"term_detail_body", "explanation"}:
-                text = ensure_concreteness(text, term=term)
-            row[col] = normalize_prose(text)
-        row["explanation"] = ensure_explanation_exam(norm(row.get("explanation")), term)
-        fix_faq_questions(row, count=4)
-        fix_faq_answers(row, glossary=True)
-        for _ in range(3):
-            answers = [norm(row.get(f"faq_{i}_answer")) for i in range(1, 5)]
-            if not duplicate_faq_answers(answers):
-                break
-            _force_glossary_faqs(row)
-            for i in range(1, 5):
-                col = f"faq_{i}_answer"
-                body = norm(row.get(col))
-                marker = f"（回答{i}）"
-                if not body.startswith(marker):
-                    row[col] = normalize_prose(marker + body)
-            _ensure_faq_answer_lengths(row, count=4, term=term)
-        for i in range(1, 5):
-            for col in (f"faq_{i}_question", f"faq_{i}_answer"):
-                text = norm(row.get(col))
-                if text:
-                    row[col] = apply_readability(text)
-        imp = norm(row.get("importance"))
-        pts = split_semicolon(norm(row.get("exam_points")))
-        if imp in {"A", "S"} and len(pts) < 3 and pts:
-            while len(pts) < 3:
-                pts.append(pts[-1] + "（復習）")
-            row["exam_points"] = ";".join(pts[:3])
-        rel = split_semicolon(norm(row.get("related_terms")))
-        if imp in {"A", "S"} and len(rel) < 3:
-            for label, slug in lookup.items():
-                if len(rel) >= 3:
-                    break
-                if label == term or label in rel:
-                    continue
-                rel.append(label)
-            row["related_terms"] = ";".join(list(dict.fromkeys(rel))[:3])
-        if any(before.get(k) != row.get(k, "") for k in row):
-            changed += 1
-    return changed
-
 
 def _official_url(root: Path) -> str:
     cfg_path = root / "site-config.json"
@@ -853,7 +572,6 @@ def fix_guide_rows(
         fix_action_items(row)
         fix_meta_description(row)
         fix_guide_sections(row)
-        fix_hub_usage_guide(row)
         fix_section_bodies(row)
         fix_guide_related_links(row, slug_pool=slug_pool, titles_by_slug=titles_by_slug)
         scrub_exam_duplicate_fields(row, exam, exam_short)
@@ -862,7 +580,7 @@ def fix_guide_rows(
             if text:
                 row[col] = apply_readability(text)
         fix_faq_questions(row, count=3)
-        fix_faq_answers(row, glossary=False)
+        fix_faq_answers(row)
         title = norm(row.get("title"))
         if title:
             row["title"] = apply_readability(title)
@@ -872,15 +590,9 @@ def fix_guide_rows(
 
 
 def fix_site(root: Path, *, dry_run: bool) -> dict[str, int]:
-    stats = {"glossary": 0, "guide": 0}
+    stats = {"guide": 0}
     official_url = _official_url(root)
-    glossary = root / "data/glossary_terms.csv"
     guide = root / "data/guide_articles.csv"
-    if glossary.is_file():
-        header, rows = _read_csv(glossary)
-        stats["glossary"] = fix_glossary_rows(rows, header=header)
-        if not dry_run and stats["glossary"]:
-            _write_csv(glossary, header, rows)
     if guide.is_file():
         header, rows = _read_csv(guide)
         stats["guide"] = fix_guide_rows(rows, header=header, official_url=official_url, root=root)
@@ -896,7 +608,7 @@ def main() -> int:
     args = parser.parse_args()
     stats = fix_site(args.root.resolve(), dry_run=args.dry_run)
     mode = "dry-run" if args.dry_run else "applied"
-    print(f"{mode}: glossary={stats['glossary']} guide={stats['guide']}")
+    print(f"{mode}: guide={stats['guide']}")
     return 0
 
 

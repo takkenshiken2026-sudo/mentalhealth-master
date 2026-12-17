@@ -23,8 +23,7 @@ alwaysApply: true
 
 - **50以内** guide articles (`data/guide_articles.csv`); genres in `guideArticleGenres`, catalog in `docs/guide-article-catalog.md`
 - **~10** affiliate guide articles (`tags` includes `アフィリエイト`; same `articles/` URLs; A8.net / afb / Amazon) — see `docs/affiliate/placement-and-rollout.md` and `docs/seo-article-guidelines.md`
-- **300+** glossary terms (`data/glossary_terms.csv`); **every row is a full detail article** (see `docs/glossary-term-template.md`); `validate_csv.py` enforces minimum column quality
-- Knowledge hub tabs (compare/numbers/mistakes) are **retired**; old URLs redirect via `build_hub_retire_redirects.py`.
+- The glossary and knowledge hub tabs (compare/numbers/mistakes) are **retired** (rules/tools removed 2026-12); old `/terms/` URLs stay as noindex redirect stubs (`build_terms_retire_redirects.py`).
 
 ## Reader-facing quality (non-negotiable)
 
@@ -54,13 +53,10 @@ Optional audits: `validate_csv.py` alone, `audit_article_freshness.py`.
 |------|------|
 | `tools/site_config.py` | `site-theme.css` from `site-config.json` (accent tokens) |
 | `tools/build_article_pages.py` | Guide articles + index |
-| `tools/build_glossary_pages.py` | Term pages, field hubs, related links |
-| `tools/validate_csv.py` | CSV + `related_links` slug / `related_terms` checks |
+| `tools/validate_csv.py` | CSV + `related_links` slug checks |
 | `tools/validate_generated_seo.py` | Section order, forbidden table rows |
-| `tools/validate_site_integration.py` | フッター・q タブ・用語・**実践/一問一答件数・分野順** |
+| `tools/validate_site_integration.py` | フッター・q タブ・**実践/一問一答件数・分野順** |
 | `tools/validate_internal_links.py` | Post-build href integrity |
 | `tools/import_orig_questions_to_practice_csv.py` / `import_base_questions_to_ichimon_csv.py` | SPA バンク → CSV |
-| `tools/scaffold_glossary_term.py` / `tools/glossary_term_rules.py` | 用語詳細記事 CSV 雛形・必須列ルール |
-| `tools/enrich_o4_glossary_details.py` / `audit_glossary_article_quality.py` | 演習 DB からの用語充填・品質監査 |
 | `tools/sync_from_template.py` | Copy shared engine to `--target` (required) |
 | `tools/check_template_drift.py` | Diff template vs production before sync |

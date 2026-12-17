@@ -24,7 +24,6 @@ ROOT = Path(__file__).resolve().parents[1]
 # integration-checklist.md §1.4 / §1.5 で「同期対象」とされる共通エンジン
 REQUIRED_MANIFEST_PATHS = [
     "site-q-index.js",
-    "site-terms-index.js",
     "tools/html_footer.py",
     "tools/apply_site_config.py",
     "tools/build_past_question_pages.py",
@@ -34,15 +33,11 @@ REQUIRED_MANIFEST_PATHS = [
     "tools/import_orig_questions_to_practice_csv.py",
     "tools/import_base_questions_to_ichimon_csv.py",
     "tools/validate_site_integration.py",
-    "tools/build_glossary_pages.py",
-    "tools/term_diagram.py",
     "docs/integration-checklist.md",
     "docs/question-static-pages.md",
-    "docs/term-diagrams.md",
     "docs/site-chrome.md",
     ".cursor/rules/site-integration.mdc",
     ".cursor/rules/practice-ichimon-static.mdc",
-    ".cursor/rules/term-diagrams.mdc",
 ]
 
 REQUIRED_BUILD_ALL_SNIPPETS = [
@@ -57,7 +52,6 @@ REQUIRED_BUILD_ALL_SNIPPETS = [
 REQUIRED_DOCS = [
     "docs/integration-checklist.md",
     "docs/question-static-pages.md",
-    "docs/term-diagrams.md",
     "docs/multi-site-workflow.md",
     "docs/README.md",
     "data/README.md",

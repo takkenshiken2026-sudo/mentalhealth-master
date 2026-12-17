@@ -24,7 +24,7 @@ from tools.html_footer import (  # noqa: E402
     site_page_wrap_close,
     site_page_wrap_open,
 )
-from tools.knowledge_hub_seo import faq_items_html  # noqa: E402
+from tools.article_html import faq_items_html  # noqa: E402
 from tools.seo_editorial_chrome import (  # noqa: E402
     seo_editorial_article_class,
     seo_editorial_head_fonts,

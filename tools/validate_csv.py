@@ -18,21 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.environ.setdefault("EXAM_SITE_ROOT", str(ROOT))
 
-from tools.build_glossary_pages import make_term_lookup
-from tools.glossary_term_rules import (
-    GLOSSARY_BASE_REQUIRED,
-    GLOSSARY_PRODUCTION_TARGET,
-    check_glossary_row,
-)
 from tools.guide_article_rules import GUIDE_ARTICLE_MAX, check_guide_row
-from tools.knowledge_hub_rules import (
-    HUB_CSV_NAMES,
-    HUB_LABELS,
-    check_compare_row,
-    check_mistakes_row,
-    check_numbers_row,
-    production_count_message,
-)
 from tools.correct_answer_format import is_valid_correct
 from tools.affiliate_links import (  # noqa: E402
     affiliate_external_links_in_row,
@@ -40,7 +26,6 @@ from tools.affiliate_links import (  # noqa: E402
 )
 from tools.related_links import parse_related_link_token
 from tools.site_config import category_to_field_map, extended_correct_answers, guide_genre_labels
-from tools.term_diagram import DIAGRAM_ID_RE, diagram_id_exists
 
 
 def split_semicolon(value: str) -> list[str]:
@@ -117,13 +102,7 @@ class Validator:
         if missing:
             return fieldnames, rows
         if not rows:
-            if path.name in ("comparisons.csv", "numbers.csv", "mistakes.csv"):
-                self.warn(
-                    path,
-                    None,
-                    "データ行がありません（知識ハブは執筆拡充前でも可。目標件数は validate_knowledge_hub の WARN を参照）",
-                )
-            elif os.environ.get("EXAM_SKELETON"):
+            if os.environ.get("EXAM_SKELETON"):
                 # 新種（grade）の骨組みビルド: データ未投入でも空のまま通す。
                 self.warn(path, None, "データ行がありません（EXAM_SKELETON: 骨組みビルドのため許容）")
             else:
@@ -238,7 +217,6 @@ class Validator:
                             idx,
                             f"related_links の形式を確認してください（例: guide:slug:ラベル）: {token!r}",
                         )
-            self._validate_diagram_id(path, row, idx)
 
     def validate_practice_questions(self) -> None:
         path = DATA_DIR / "practice_questions.csv"
@@ -267,7 +245,6 @@ class Validator:
             self.require_text(path, row, idx, "stem")
             self.require_text(path, row, idx, "explanation")
             self.validate_choices_and_correct(path, row, idx, allow_invalidated=False)
-            self._validate_diagram_id(path, row, idx)
 
     def validate_ichimon_questions(self) -> None:
         path = DATA_DIR / "ichimon_questions.csv"
@@ -288,75 +265,6 @@ class Validator:
             answer = self.require_text(path, row, idx, "answer")
             if answer and answer not in {"○", "〇", "×", "✕", "╳"}:
                 self.error(path, idx, f"answer は ○ または × で入力してください: {answer!r}")
-            self._validate_diagram_id(path, row, idx)
-
-    def validate_glossary(self) -> None:
-        path = DATA_DIR / "glossary_terms.csv"
-        if not path.is_file():
-            # 用語解説セクションは廃止済み。用語データが無い場合は検証をスキップする。
-            return
-        _, rows = self.read_csv(path, set(GLOSSARY_BASE_REQUIRED))
-        entries: list[dict[str, str]] = []
-        for row in rows:
-            term = self.norm(row.get("term"))
-            if term:
-                entries.append(
-                    {
-                        "term": term,
-                        "slug_file": "g-dummy.html",
-                    }
-                )
-        term_lookup = make_term_lookup(entries)
-        if len(entries) < GLOSSARY_PRODUCTION_TARGET:
-            self.warn(
-                path,
-                None,
-                f"用語数が {GLOSSARY_PRODUCTION_TARGET} 件未満です（現在 {len(entries)} 件）。本番は詳細記事を {GLOSSARY_PRODUCTION_TARGET} 件以上推奨",
-            )
-        seen: set[str] = set()
-        for idx, row in enumerate(rows, start=2):
-            term = self.require_text(path, row, idx, "term")
-            if term:
-                if term in seen:
-                    self.error(path, idx, f"term が重複しています: {term}")
-                seen.add(term)
-            self.validate_category(path, row, idx)
-            for col in ("short_def", "definition", "explanation", "term_detail_body"):
-                body = self.norm(row.get(col))
-                if not body:
-                    continue
-                for fragment, reason in OPERATOR_CONTENT_FRAGMENTS:
-                    if fragment in body:
-                        self.error(
-                            path,
-                            idx,
-                            f"{col} に公開禁止の文言「{fragment}」: {reason}",
-                        )
-            for issue in check_glossary_row(row, term_lookup=term_lookup, line=idx):
-                if issue.level == "ERROR":
-                    self.error(path, idx, issue.message)
-                else:
-                    self.warn(path, idx, issue.message)
-            self._validate_diagram_id(path, row, idx)
-
-    def _validate_diagram_id(self, path: Path, row: dict[str, str], line: int) -> None:
-        raw = self.norm(row.get("diagram_id"))
-        if not raw:
-            return
-        if not DIAGRAM_ID_RE.fullmatch(raw):
-            self.error(
-                path,
-                line,
-                f"diagram_id は半角英小文字・数字・ハイフンのみ: {raw!r}",
-            )
-            return
-        if not diagram_id_exists(raw):
-            self.error(
-                path,
-                line,
-                f"diagram_id に対応する JSON がありません:"
-                f" data/term_diagrams/{raw}.json または data/question_diagrams/{raw}.json",
-            )
 
     def validate_guide_articles(self) -> None:
         path = DATA_DIR / "guide_articles.csv"
@@ -531,51 +439,6 @@ class Validator:
                 " 検索意図の重複と更新負荷がないか確認してください。",
             )
 
-    def validate_knowledge_hub(self) -> None:
-        entries: list[dict[str, str]] = []
-        glossary_path = DATA_DIR / "glossary_terms.csv"
-        if glossary_path.is_file():
-            _, gloss_rows = self.read_csv(glossary_path, set(GLOSSARY_BASE_REQUIRED))
-            for row in gloss_rows:
-                term = self.norm(row.get("term"))
-                if term:
-                    entries.append({"term": term, "slug_file": "g-dummy.html"})
-        term_lookup = make_term_lookup(entries)
-
-        validators = {
-            "compare": (check_compare_row, {"title", "category", "col_labels", "compare_rows"}),
-            "numbers": (check_numbers_row, {"title", "category", "highlight", "item_rows"}),
-            "mistakes": (check_mistakes_row, {"title", "category", "confusion_point", "pattern_rows"}),
-        }
-        for hub_type, (checker, required) in validators.items():
-            path = DATA_DIR / HUB_CSV_NAMES[hub_type]
-            if not path.is_file():
-                self.warn(
-                    path,
-                    None,
-                    f"{HUB_LABELS[hub_type]} の CSV がありません: {HUB_CSV_NAMES[hub_type]}",
-                )
-                continue
-            _, rows = self.read_csv(path, required | {"article_title", "article_lead", "exam_points", "related_terms"})
-            published = [row for row in rows if self.norm(row.get("title"))]
-            msg = production_count_message(hub_type, len(published))
-            if msg:
-                self.warn(path, None, msg)
-            seen_titles: set[str] = set()
-            for idx, row in enumerate(rows, start=2):
-                title = self.norm(row.get("title"))
-                if not title:
-                    continue
-                if title in seen_titles:
-                    self.error(path, idx, f"title が重複しています: {title}")
-                seen_titles.add(title)
-                self.validate_category(path, row, idx)
-                for issue in checker(row, term_lookup=term_lookup, line=idx):
-                    if issue.level == "ERROR":
-                        self.error(path, idx, f"[{issue.column}] {issue.message}")
-                    else:
-                        self.warn(path, idx, f"[{issue.column}] {issue.message}")
-
     def run(self, *, scope: str = "all", summary: bool = False, only_slugs: frozenset[str] | None = None) -> int:
         if only_slugs is not None:
             self.only_slugs = only_slugs
@@ -583,12 +446,8 @@ class Validator:
             self.validate_past_questions()
             self.validate_practice_questions()
             self.validate_ichimon_questions()
-        if scope in ("all", "glossary"):
-            self.validate_glossary()
         if scope in ("all", "guide"):
             self.validate_guide_articles()
-        if scope in ("all", "hub"):
-            self.validate_knowledge_hub()
 
         for issue in self.issues:
             print(issue.format(), file=sys.stderr if issue.level == "ERROR" else sys.stdout)
@@ -614,9 +473,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="CSV 検証（site-config は cwd / EXAM_SITE_ROOT を優先）")
     parser.add_argument(
         "--scope",
-        choices=("all", "hub", "questions", "glossary", "guide"),
+        choices=("all", "questions", "guide"),
         default="all",
-        help="検証対象（hub=知識ハブ3種のみ、questions=過去問/演習/一問一答）",
+        help="検証対象（questions=過去問/演習/一問一答、guide=試験ガイド）",
     )
     parser.add_argument("--summary", action="store_true", help="ERROR をファイル別に集計表示")
     parser.add_argument(

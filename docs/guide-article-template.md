@@ -5,7 +5,6 @@
 - ジャンル一覧（21区分）: [guide-article-genres.md](./guide-article-genres.md)
 - 50本以内の slug 候補: [guide-article-catalog.md](./guide-article-catalog.md)
 - SEO・公開境界の正本: [seo-article-guidelines.md](./seo-article-guidelines.md)
-- **試験ガイドと用語解説の立ち位置:** [content-positioning.md](./content-positioning.md)
 - **編集品質（専門家×プロライター）:** [editorial-quality.md](./editorial-quality.md)
 
 ## 記事の作り方（3通り）

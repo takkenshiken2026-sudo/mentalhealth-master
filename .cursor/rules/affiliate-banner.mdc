@@ -1,6 +1,6 @@
 ---
 description: アフィリエイト用バナー（試験ガイド一覧カード・記事内サムネ）の設定とCSS
-globs: site-config.json,site-config.js,site-pages.css,seo-editorial.css,images/affiliate/**,data/affiliate-briefs/**,tools/build_article_pages.py,tools/build_glossary_pages.py,tools/build_past_question_pages.py,tools/guide_index_picks_ui.py,tools/affiliate_product_ui.py,tools/site_config.py
+globs: site-config.json,site-config.js,site-pages.css,seo-editorial.css,images/affiliate/**,data/affiliate-briefs/**,tools/build_article_pages.py,tools/build_past_question_pages.py,tools/guide_index_picks_ui.py,tools/affiliate_product_ui.py,tools/site_config.py
 alwaysApply: false
 ---
 
@@ -68,5 +68,5 @@ alwaysApply: false
 ## 反映手順
 
 1. `exam-site-shell` で `site-config.json` / CSS / 画像を編集（**各サイトは独自設定**）
-2. `python3 tools/build_article_pages.py` + `build_glossary_pages.py` + `build_past_question_pages.py`（または `build_all.py`）
+2. `python3 tools/build_article_pages.py` + `build_past_question_pages.py`（または `build_all.py`）
 3. 本番: `sync_from_template.py --target …` → サイト側で `build_all.py` → デプロイ

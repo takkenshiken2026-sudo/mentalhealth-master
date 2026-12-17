@@ -73,8 +73,6 @@ python3 tools/build_site.py
 
 ## 既知事項・今後
 
-- 用語集一覧（`terms/index.html`）の検索プレースホルダ例に「ラインケア」が残る（II種共有の定数・汎用語。
-  種別化は今後の小改修）。
 - `exam-dates`（試験日程ページ）は本文がII種固定のため、新種では生成しない（`EXAM_SKELETON` でスキップ）。
   マルチ種対応は別途。
 - 論述（I種）は現状ハブ `essays/index.html` のみ。個別テーマページの生成は今後。
