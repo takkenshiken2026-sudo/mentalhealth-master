@@ -60,6 +60,8 @@
         return (a.qno || 0) - (b.qno || 0);
       })
     : ITEMS_RAW;
+  // ID → データ（行ごとに配列を先頭から探すと 1,200行×1,200件 で固まるため）
+  const ITEM_BY_ID = new Map(ITEMS.map((x) => [String(x.appId), x]));
 
   const q = document.getElementById('q-index-q');
   const chips = $$('.q-index-chip-btn[data-cat]');
@@ -112,8 +114,27 @@
     return { inc, exc };
   }
 
+  // 検索対象の文字列。JSON に search 列は持たず（重複のため）、ここで組み立てて保持する。
+  function searchHaystack(item) {
+    if (item._hay != null) return item._hay;
+    const label = item.label || (item.qno ? `第${item.qno}問` : '');
+    const bits = [
+      label,
+      CONFIG.rowLabelField === 'id' ? item.appId : '',
+      item.category,
+      item.year ? String(item.year) : '',
+      item.wareki,
+      item.preview,
+      ...(item.tags || []),
+      CONFIG.searchSuffix,
+      item.search, // 旧形式の JSON（search 列あり）にも対応
+    ];
+    item._hay = norm(bits.filter(Boolean).join(' '));
+    return item._hay;
+  }
+
   function matchesSearch(item, tokens) {
-    const hay = norm(item.search);
+    const hay = searchHaystack(item);
     if (tokens.inc.length && !tokens.inc.every((t) => hay.includes(t))) return false;
     if (tokens.exc.some((t) => hay.includes(t))) return false;
     return true;
@@ -138,8 +159,7 @@
     return true;
   }
 
-  function itemVisible(item) {
-    const tokens = parseSearchTokens(q?.value || '');
+  function itemVisible(item, tokens = parseSearchTokens(q?.value || '')) {
     const catOk = activeCat === 'all' || item.category === activeCat;
     return catOk && matchesSearch(item, tokens) && matchesStatus(item);
   }
@@ -368,7 +388,8 @@
   }
 
   function visibleItems() {
-    return ITEMS.filter(itemVisible);
+    const tokens = parseSearchTokens(q?.value || '');
+    return ITEMS.filter((item) => itemVisible(item, tokens));
   }
 
   function paginate(list) {
@@ -455,15 +476,21 @@
       if (hidden) link.setAttribute('tabindex', '-1');
       else link.removeAttribute('tabindex');
     });
+    // 問題文の強調表示（検索語）。検索語が無く、強調も残っていなければ書き換えない
+    // （初期表示で全セルを書き換えると一問一答一覧で 0.5秒以上固まるため）。
+    const hlKey = parseSearchTokens(query).inc.join(' ');
     $$('.q-year-table-desc', yearView).forEach((cell) => {
       const row = cell.closest('tr');
       if (!row || row.classList.contains('hide')) return;
-      const item = ITEMS.find((x) => String(x.appId) === row.dataset.appId);
+      if ((cell.dataset.hl || '') === hlKey) return;
+      const item = ITEM_BY_ID.get(row.dataset.appId);
       if (!item) return;
       const inner = item.preview
         ? highlightText(item.preview, query)
         : '<span class="q-year-table-desc--empty">問題文は各ページで確認できます</span>';
       cell.innerHTML = `<span class="q-year-table-desc-text">${inner}</span>`;
+      if (hlKey) cell.dataset.hl = hlKey;
+      else delete cell.dataset.hl;
     });
     bindRows(yearView);
   }
@@ -480,7 +507,7 @@
       .map((cat) => {
         const items = groups[cat].sort((a, b) => {
           if (CONFIG.rowLabelField === 'id') return String(a.appId).localeCompare(String(b.appId));
-          return (b.year - a.year) || (a.qno - b.qno);
+          return ((b.year || 0) - (a.year || 0)) || ((a.qno || 0) - (b.qno || 0));
         });
         return `<section class="q-index-cat-block"><h2 class="q-index-cat-heading">${escapeHtml(cat)} <span>${items.length}問</span></h2>
 <div class="q-year-table-wrap"><table class="q-year-table">${tableHead()}<tbody>
