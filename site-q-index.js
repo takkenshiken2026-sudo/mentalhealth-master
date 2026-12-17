@@ -232,7 +232,7 @@
 <td class="q-year-table-no" data-label="問"><a href="${escapeHtml(item.href)}" onclick="event.stopPropagation()">${escapeHtml(rowLabel(item))}</a></td>
 <td class="q-year-table-cat" data-label="分野">${escapeHtml(item.category)}</td>
 <td class="q-year-table-tags" data-label="タグ">${tagBadges(item)}</td>
-<td class="q-year-table-desc" data-label="問題文">${preview}</td>
+<td class="q-year-table-desc" data-label="問題文"><span class="q-year-table-desc-text">${preview}</span></td>
 <td class="q-year-table-action" data-label="操作">${actionLinks(item)}</td>
 </tr>`;
   }
@@ -460,9 +460,10 @@
       if (!row || row.classList.contains('hide')) return;
       const item = ITEMS.find((x) => String(x.appId) === row.dataset.appId);
       if (!item) return;
-      cell.innerHTML = item.preview
+      const inner = item.preview
         ? highlightText(item.preview, query)
         : '<span class="q-year-table-desc--empty">問題文は各ページで確認できます</span>';
+      cell.innerHTML = `<span class="q-year-table-desc-text">${inner}</span>`;
     });
     bindRows(yearView);
   }

@@ -5918,14 +5918,19 @@ html:not(.js) .terms-idx-seo-fallback .terms-idx-seo-list a {
     line-height: 1.35;
     word-break: break-all;
   }
+  /* 問題文は2行で省略。clamp はセル（td）ではなく内側の span に掛ける。
+     td に掛けると padding が overflow の切り取り範囲に入り、3行目の上端が見えてしまう。 */
   .q-index-page .q-year-table-desc {
     min-width: 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
     line-height: 1.4;
     word-break: break-word;
+  }
+  .q-index-page .q-year-table-desc-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .terms-idx-table-wrap,
   .terms-index-panel .terms-idx-table-wrap {
