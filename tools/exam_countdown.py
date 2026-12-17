@@ -95,7 +95,7 @@ _SCRIPT = (
     "if(x.n===0){w.appendChild(document.createTextNode('本日は'+x.l+'試験日です'));}"
     "else{w.appendChild(document.createTextNode(x.l+'試験（'+x.j+'）まで あと'));"
     "var b=document.createElement('strong');b.className='exam-countdown-days';b.textContent=x.n+'日';"
-    "b.style.cssText='margin-left:3px;color:var(--accent);font-size:1.1rem';"
+    "b.style.cssText='margin-left:3px;color:var(--accent)';"
     "w.appendChild(b);}"
     "}catch(_e){}})();</script>"
 )
