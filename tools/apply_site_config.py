@@ -644,7 +644,16 @@ _COURSE_SWITCH_BLOCK_RE = re.compile(
     r"(?:\n[ \t]*)?" + re.escape(COURSE_SWITCH_MARKER_START) + r".*?" + re.escape(COURSE_SWITCH_MARKER_END),
     re.S,
 )
-_PAGE_SUB_ANCHOR = '<div class="page-sub">学習目的に合わせてモードを選んでください</div>'
+# トップ（#page-quiz-start）の見出し。お知らせ行・残り日数・級切替はこの直後に差し込む。
+# 以前は見出し直下の説明文（div.page-sub）を目印にしていたため、残っていればそれも含める。
+_TOP_HEAD_RE = re.compile(
+    r'<h1 class="page-title">[^<]*</h1>(?:\s*<div class="page-sub">[^<]*</div>)?'
+)
+
+
+def _top_head_anchor(text: str) -> str | None:
+    m = _TOP_HEAD_RE.search(text)
+    return m.group(0) if m else None
 _SEC_COURSES_RE = re.compile(r'\s*<section[^>]*aria-labelledby="sec-courses".*?</section>', re.S)
 _SEC_OFFICIAL_END_RE = re.compile(r'(<section[^>]*aria-labelledby="sec-official".*?</section>)', re.S)
 
@@ -679,9 +688,10 @@ def inject_index_top_notices(text: str) -> str:
             'style="margin:6px 0 0;font-size:.8rem;line-height:1.6;color:var(--text2)">'
             f'{it["html"]}</p>'
         )
-    if not lines or _PAGE_SUB_ANCHOR not in text:
+    anchor = _top_head_anchor(text)
+    if not lines or not anchor:
         return text
-    return text.replace(_PAGE_SUB_ANCHOR, _PAGE_SUB_ANCHOR + "".join(lines), 1)
+    return text.replace(anchor, anchor + "".join(lines), 1)
 
 
 EXAM_COUNTDOWN_START = "<!--EXAM_COUNTDOWN_START-->"
@@ -702,11 +712,12 @@ def inject_index_exam_countdown(text: str) -> str:
 
     text = _EXAM_COUNTDOWN_RE.sub("", text)
     block = countdown_html(schedule_article_rel())
-    if not block or _PAGE_SUB_ANCHOR not in text:
+    anchor = _top_head_anchor(text)
+    if not block or not anchor:
         return text
     return text.replace(
-        _PAGE_SUB_ANCHOR,
-        _PAGE_SUB_ANCHOR + "\n      " + EXAM_COUNTDOWN_START + block + EXAM_COUNTDOWN_END,
+        anchor,
+        anchor + "\n      " + EXAM_COUNTDOWN_START + block + EXAM_COUNTDOWN_END,
         1,
     )
 
@@ -715,12 +726,13 @@ def inject_index_course_switcher(text: str) -> str:
     """トップ(index.html)のヒーロー直下に級切替バンドを差し込む（公開種が2つ以上のとき）。"""
     text = _COURSE_SWITCH_BLOCK_RE.sub("", text)  # 既存バンドを除去（冪等）
     band = course_switcher_html()
-    if not band or _PAGE_SUB_ANCHOR not in text:
+    anchor = _top_head_anchor(text)
+    if not band or not anchor:
         return text
-    # サブ見出し直後に解答速報リンク(<p class="sokuhou-top-link">)やお知らせ行
-    # (<p class="site-notice-line">)があれば、それらをサブ直下に保ったまま、その後ろにバンドを置く。
+    # 見出し直後に解答速報リンク(<p class="sokuhou-top-link">)やお知らせ行
+    # (<p class="site-notice-line">)があれば、それらを見出し直下に保ったまま、その後ろにバンドを置く。
     anchor_re = re.compile(
-        re.escape(_PAGE_SUB_ANCHOR)
+        re.escape(anchor)
         + r'(?:\s*<p class="(?:sokuhou-top-link|site-notice-line)"[^>]*>.*?</p>'
         + r"|\s*" + re.escape(EXAM_COUNTDOWN_START) + r".*?" + re.escape(EXAM_COUNTDOWN_END) + r")*",
         re.S,
