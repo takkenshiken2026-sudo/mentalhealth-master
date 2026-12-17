@@ -18,14 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_ENGINE_FILES = (
     "seo-editorial.css",
     "tools/seo_editorial_chrome.py",
-    "tools/knowledge_hub_seo.py",
     "tools/internal_links.py",
     "tools/seo_body_markup.py",
-    "tools/glossary_past_questions.py",
+    "tools/article_html.py",
     "tools/build_article_pages.py",
-    "tools/build_glossary_pages.py",
-    "tools/build_compare_pages.py",
-    "tools/build_numbers_mistakes_pages.py",
     "tools/build_seo_editorial_preview.py",
 )
 
@@ -116,11 +112,6 @@ def main() -> int:
         (
             "guide",
             first_existing(target, ("articles/*/index.html",)),
-        ),
-        ("term", first_existing(target, ("terms/g-*.html",))),
-        (
-            "compare",
-            first_existing(target, ("terms/compare/c-*.html",)),
         ),
         (
             "preview",

@@ -95,7 +95,7 @@ EDITORIAL_GENERIC_PHRASES: tuple[str, ...] = (
     "制度や数値は年度や改正で変わるため",
 )
 
-# 読みやすさ（WARN）— glossary_term_rules と共有
+# 読みやすさ（WARN）
 READABILITY_FRAGMENTS: tuple[tuple[str, str], ...] = (
     ("当該", "誰・何を指すかを具体的に書く"),
     ("前述", "前の段落を読んでいない読者にも伝わる書き方にする"),
@@ -119,40 +119,6 @@ GUIDE_PRO = {
     "section_body": 180,
     "faq_answer": 100,
     "related_links": 2,
-}
-
-# --- 用語詳細（ERROR 下限は glossary_term_rules.GLOSSARY_MIN_LENGTHS が正本）---
-GLOSSARY_PRO = {
-    "article_lead": 60,
-    "term_detail_body": 180,
-    "definition": 50,
-    "explanation": 80,
-    "common_mistakes": 40,
-    "memory_tip": 25,
-    "faq_answer": 100,
-    "exam_points_as": 3,
-    "related_terms_as": 3,
-    "paragraphs_in_body": 2,
-    "max_sentence_chars": 72,
-}
-
-# 編集合格（expert_pass）— 用語詳細の SEO・読者価値の正本下限
-GLOSSARY_EXPERT = {
-    "article_lead": 80,
-    "term_detail_body": 350,
-    "definition": 80,
-    "explanation": 120,
-    "common_mistakes": 60,
-    "memory_tip": 40,
-    "faq_answer": 120,
-    "exam_points_min": 3,
-    "exam_points_as": 4,
-    "related_terms": 3,
-    "related_links_min": 2,
-    "paragraphs_in_body": 2,
-    "max_sentence_chars": 72,
-    "min_faq_concrete": 2,
-    "expert_tag": "編集合格",
 }
 
 

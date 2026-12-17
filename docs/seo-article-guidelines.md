@@ -4,7 +4,7 @@
 
 ## 基本方針
 
-- **知識（/terms/）と行動（/articles/）を混ぜない。** 立ち位置は [content-positioning.md](./content-positioning.md) を正本とする。
+- 旧用語集（/terms/）は 2026-12 に廃止し、ルール・道具も削除済み。`/terms/` 以下は noindex の転送ページのみ。用語集を再開する場合はルールをゼロから作り直す。
 - 公式情報、一次情報、更新日を必ず確認する。
 - 断定できない内容は断定しない。年度、受験資格、手数料、合格基準、免除制度、法改正は特に注意する。
 - 記事ごとに検索意図を1つ決める。複数の検索意図を詰め込みすぎない。
@@ -83,15 +83,11 @@
 
 ## 参考記事の再現ルール
 
-用語詳細記事を作るときは、次の記事型を基準にします。
+記事を作るときは、次の記事型を基準にします。
 
-- **執筆テンプレ・必須列:** [glossary-term-template.md](./glossary-term-template.md)（**全用語を詳細記事として公開**。`tools/glossary_term_rules.py` + `validate_csv.py` が ERROR で検証）
-- **雛形生成:** `python3 tools/scaffold_glossary_term.py --term 用語名 --category 分野名`
-- 参考URL: `https://YOUR-DOMAIN.example/terms/g-example.html`（用語ページの URL 例）
 - 参考にするもの: 構成、見出し順、情報量、表で比較する説明、FAQ、関連ページへの導線
 - そのまま写さないもの: 文章、試験名、固有の制度説明、公式URL、数値、日付
 - コンテンツ本文幅: PC表示では約860pxを上限の目安にする
-- **用語・問題への HTML 図解:** 色・レイアウト・コンポーネントは [term-diagrams.md](./term-diagrams.md) **§6 デザイン仕様** に従う（`site-pages.css` の `.term-diagram-*`、CSS 変数のみ）
 
 再現時は、次の順番を基本にします。
 
@@ -287,8 +283,6 @@ AIに依頼するときは、元記事URLだけでなく、対象資格名、対
 
 本文の主要見出しには、参考サイトのように小さな番号バッジを付けて、目次と本文の対応を分かりやすくします。番号を付けるのは本文見出しだけにし、「この記事の信頼性について」「この記事でできること」「よくある質問」「記事の基本情報」「公式情報の確認」などの共通ブロックには付けません。
 
-用語詳細記事では、「定義と基本理解」のような定義ブロックを薄いグレー背景の囲みで少し強調します。本文全体は装飾しすぎず、見出し番号、比較表、定義ブロックで読みどころが分かる程度に留めます。
-
 ## 本文分量ルール
 
 - 各見出し本文は180〜300文字程度を目安にする。
@@ -334,7 +328,7 @@ AIに依頼するときは、元記事URLだけでなく、対象資格名、対
 次回は2026年6月17日に確認します。
 ```
 
-記事ページの `primary_sources` は `ラベル|URL` 形式で入力します。用語詳細ページは、個別の参照元列がない場合でも `site-config.json` の `externalLinks`、または `officialOrganization` から生成される公式リンクを「主な参照元」として表示します。
+記事ページの `primary_sources` は `ラベル|URL` 形式で入力します。
 
 ```csv
 試験実施団体（公式）|https://example.com/
@@ -348,11 +342,8 @@ AIに依頼するときは、元記事URLだけでなく、対象資格名、対
 
 本テンプレートでは、次も標準で生成します。
 
-- 用語ページ: `DefinedTerm` を中心とした JSON-LD（`WebPage` の `mainEntity`、`FAQPage`、`BreadcrumbList` を併記）
-- 分野別用語ハブ: `terms/field-xxx/index.html`（`site-config.json` の `fields` に対応）
 - `sitemap.xml`: 全公開URLに `lastmod`（試験ガイドは CSV の `fact_checked_at` 等、それ以外は生成ファイルの更新日）
-- 関連リンクのフォールバック: `related_terms` や `related_links` が不足している場合、同分野の用語・同ジャンルの試験ガイドを**存在確認済み**の候補から自動補完
-- 用語ページの目次: **本文が生成される見出しだけ**を目次に含める（空の「法令・根拠」などを目次に載せない）
+- 関連リンクのフォールバック: `related_links` が不足している場合、同ジャンルの試験ガイドを**存在確認済み**の候補から自動補完
 
 ## この記事でできること
 
@@ -400,13 +391,11 @@ exam-overview:試験概要;study-plan:学習計画;past-question-strategy:過去
 ### CSV で守ること
 
 - `guide_articles.csv` の `related_links` に書く slug は、**同じ CSV に存在する slug のみ**（存在しない slug はビルド前に `validate_csv.py` がエラー）。
-- `glossary_terms.csv` の `related_terms` は、**同じ CSV に存在する用語名を2件以上**（未登録語は **ERROR**、リンク化されない）。
 - 外部URLは `http://` / `https://` のみ。内部向け slug を URL 列に混ぜない。
 
 ### 生成時のフォールバック
 
 - 試験ガイド: `related_links` が不足している場合、同ジャンル・同タグの記事や定番 slug を**存在確認済み**の候補から自動補完する。
-- 用語: `related_terms` が不足している場合、同分野の用語を自動補完する。CSV で指定した用語は必ずリンク化され、未登録語は出力しない。
 
 ### ビルド時の必須チェック
 
@@ -419,7 +408,7 @@ exam-overview:試験概要;study-plan:学習計画;past-question-strategy:過去
 
 いずれかでエラーになったら**公開・デプロイしない**。修正後に再ビルドします。
 
-`index.html` の `/#past` など SPA 用ハッシュは、ルーティングで処理する既知の名前のみ許可します。用語解説は `terms/index.html`（静的一覧）に集約し、`#glossary` は使いません。新しいハッシュを増やす場合は `tools/validate_internal_links.py` の許可リストも更新してください。
+`index.html` の `/#past` など SPA 用ハッシュは、ルーティングで処理する既知の名前のみ許可します。`#glossary` は使いません。新しいハッシュを増やす場合は `tools/validate_internal_links.py` の許可リストも更新してください。
 
 ## 更新管理ルール
 
@@ -490,9 +479,6 @@ python3 tools/build_all.py
 - 試験ガイド一覧にテンプレ運用のセクションがない。
 - アフィリエイト記事は `tags` に `アフィリエイト` があり、**ASP リンク設定済みの行のみ** HTML 公開（本番10本目安）。
 - `related_links` の slug がすべて CSV に存在する。
-- `related_terms` は登録済み用語を2件以上にし、未登録語の ERROR を解消した。
-- 全用語で `article_title`・`term_detail_body`（120字以上）・`exam_points`（2項目以上）・**FAQ 4組**・例題が埋まっている。
-- 用語記事の文体はです・ます調・短文・専門語の補足（[glossary-term-template.md](./glossary-term-template.md) の文体ルール）。
 - `revision_note` に更新内容が残っている。
 - 次がすべて成功すること:
 

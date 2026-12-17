@@ -8,7 +8,6 @@ import json
 import re
 from pathlib import Path
 
-from tools.knowledge_hub_writing_samples import WRITING_SAMPLE_SLUGS
 from tools.sitemap_utils import iso_date
 
 CONTENT_DATE_COLUMNS: tuple[str, ...] = (
@@ -20,18 +19,14 @@ CONTENT_DATE_COLUMNS: tuple[str, ...] = (
 SITEMAP_EXCLUDED_REL_PREFIXES: tuple[str, ...] = (
     "terms/samples/",
     "terms/diagram-samples/",
-    # 廃止知識ハブ（noindex リダイレクトのみ。build_hub_retire_redirects.py）
+    # 廃止知識ハブ（noindex リダイレクトのみ）
     "terms/compare/",
     "terms/numbers/",
     "terms/mistakes/",
 )
 
-SITEMAP_EXCLUDED_BASENAMES: frozenset[str] = frozenset(
-    {
-        *WRITING_SAMPLE_SLUGS.values(),
-        "g-diagram-demo.html",
-    }
-)
+# サイトマップから外すファイル名（旧用語集の執筆サンプルは 2026-12 に廃止）。
+SITEMAP_EXCLUDED_BASENAMES: frozenset[str] = frozenset()
 
 NOINDEX_ROBOTS_META = '<meta name="robots" content="noindex, follow">'
 INDEX_ROBOTS_META = '<meta name="robots" content="index, follow">'

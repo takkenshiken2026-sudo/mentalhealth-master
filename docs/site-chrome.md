@@ -79,7 +79,6 @@
 **各ビルドスクリプトで必ず正しい値を渡す:**
 
 ```python
-site_page_header(rel_path, current="terms")      # build_glossary_pages
 site_page_header(rel_path, current="q")          # build_past_question_pages（フッター用。ヘッダー active なし）
 site_page_header(rel_path, current="practice")   # build_practice_*（"q" 禁止）
 site_page_header(rel_path, current="ichimon")
@@ -159,7 +158,6 @@ def _learning_nav_href(rel_path, dest):
 | 実践演習 | **`/#orig`** | SPA 演習（静的一覧 `q/practice/` ではない） |
 | 記録・分析 | **`/#dash`** | SPA |
 | 復習 | **`/#review`** | SPA |
-| 用語解説 | `terms/index.html` | 静的一覧 |
 
 ---
 

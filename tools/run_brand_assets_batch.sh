@@ -25,6 +25,5 @@ for site in "${SITES[@]}"; do
   "$PY" tools/sync_from_template.py --target "$target" >/dev/null 2>&1 || true
   (cd "$target" && "$PY" tools/generate_brand_assets.py && "$PY" tools/apply_site_config.py)
   (cd "$target" && "$PY" tools/build_article_pages.py >/dev/null 2>&1 || true)
-  (cd "$target" && "$PY" tools/build_glossary_pages.py >/dev/null 2>&1 || true)
 done
 echo "done."

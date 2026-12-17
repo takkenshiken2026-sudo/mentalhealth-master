@@ -19,7 +19,7 @@ python3 tools/build_foundation.py
 
 実行内容:
 
-1. `tools/bootstrap_data_csv.py` — `data/*.csv` を checklist / 既存記事から生成
+1. `tools/bootstrap_data_csv.py` — `data/*.csv` の雛形を生成
 2. `tools/validate_csv.py` — CSV スキーマ検証
 3. `tools/apply_site_config.py` — `site-config.json` → `site-config.js` / `site-theme.css` 等
 4. `tools/build_q_index_from_master.py` — `q/index.html`（演習問題一覧）を生成
@@ -28,7 +28,6 @@ python3 tools/build_foundation.py
 
 - `site-config.json` — ブランド名・公式 URL・GA4・分野タグなど
 - `data/guide_articles.csv` — SEO 記事（7本）のソース
-- `data/glossary_terms.csv` — 用語詳細のソース（`docs/glossary-terms-checklist.csv` 由来）
 
 ## フェーズ2（試験ガイド記事）
 
@@ -47,9 +46,8 @@ python3 -c "from pathlib import Path; from tools.validate_generated_seo import G
 
 ## フェーズ3以降
 
-1. 用語は `glossary_terms.csv` 拡張後 `build_glossary_pages.py`
-2. 過去問静的ページは `data/past_questions.csv` 投入後 `build_past_question_pages.py`
-3. 用語ページは `validate_generated_seo.py` で別途検証（現状は旧HTMLのためエラーになり得る）
+1. 過去問静的ページは `data/past_questions.csv` 投入後 `build_past_question_pages.py`
+2. 旧用語集は 2026-12 に廃止（ルール・生成処理は削除済み。`/terms/` は転送ページのみ）
 
 ## 参照
 

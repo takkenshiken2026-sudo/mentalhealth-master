@@ -38,11 +38,9 @@ for site in "${SITES[@]}"; do
     "$PY" tools/generate_brand_assets.py
     "$PY" tools/apply_site_config.py
     if [[ -f data/guide_articles.csv ]]; then
-      "$PY" tools/fix_exam_venue_hub_articles.py --target "$(pwd)" 2>/dev/null || true
       "$PY" tools/fix_exam_venue_guide_articles.py --target "$(pwd)" 2>/dev/null || true
     fi
     build_if build_article_pages.py
-    build_if build_glossary_pages.py
     if [[ -f data/past_questions.csv ]]; then
       build_if build_past_question_pages.py
     fi

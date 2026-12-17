@@ -232,39 +232,12 @@ def link_terms_in_plaintext(
     return "".join(parts).replace("\n", "<br>")
 
 
-def guide_knowledge_hub_link_items(
-    article: dict[str, str],
-    *,
-    categories: list[str],
-    field_hub_slug_fn,
-    field_hub_exists_fn,
-) -> list[str]:
-    """試験ガイド末尾用：知識ハブ・分野ハブへのリンク。"""
-    items: list[str] = []
-    seen: set[str] = set()
-    for href, label in GUIDE_HUB_LINKS:
-        if href in seen:
-            continue
-        seen.add(href)
-        items.append(f'<a class="related-link" href="{html.escape(href)}">{html.escape(label)}</a>')
-
-    blob = f"{article.get('genre', '')} {article.get('tags', '')} {article.get('title', '')}"
-    for category in categories:
-        if not category or category not in blob:
-            continue
-        if not field_hub_exists_fn(category):
-            continue
-        hub = field_hub_slug_fn(category)
-        href = f"../../terms/{hub}/index.html"
-        if href in seen:
-            continue
-        seen.add(href)
-        items.append(
-            f'<a class="related-link" href="{html.escape(href)}">'
-            f"{html.escape(category)}の用語一覧</a>"
-        )
-        break
-    return items
+def guide_knowledge_hub_link_items() -> list[str]:
+    """試験ガイド末尾の関連リンク欄に足す固定リンク（GUIDE_HUB_LINKS）。"""
+    return [
+        f'<a class="related-link" href="{html.escape(href)}">{html.escape(label)}</a>'
+        for href, label in dict(GUIDE_HUB_LINKS).items()
+    ]
 
 
 def merge_related_boxes(*boxes: str) -> str:

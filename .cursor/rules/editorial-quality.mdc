@@ -1,5 +1,5 @@
 ---
-description: Expert/pro-writer editorial quality for guide articles and glossary terms
+description: Expert/pro-writer editorial quality for guide articles
 alwaysApply: false
 globs: **/*.{csv,md,py}
 ---
@@ -8,7 +8,7 @@ globs: **/*.{csv,md,py}
 
 **Full guide:** `docs/editorial-quality.md`
 
-Apply when writing or reviewing `data/guide_articles.csv`, `data/glossary_terms.csv`, scaffolds, or enrich scripts.
+Apply when writing or reviewing `data/guide_articles.csv`, scaffolds, or enrich scripts.
 
 ## Standard
 
@@ -20,7 +20,6 @@ Articles must read like **exam specialists + professional writers**: concrete, e
 |------|------|
 | `tools/editorial_quality.py` | Shared thresholds, placeholders, readability, generic phrases |
 | `tools/guide_article_rules.py` | Guide: published rows need **180+ char sections**, **100+ char FAQ** |
-| `tools/glossary_term_rules.py` | Terms: **180+ body**, **100+ FAQ×4**, 2+ paragraphs |
 | `tools/audit_editorial_quality.py` | Full audit; `--strict` = WARN fails |
 | `tools/build_all.py` | Runs `audit_editorial_quality.py` (ERROR gate) |
 

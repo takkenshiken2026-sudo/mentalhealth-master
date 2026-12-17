@@ -490,7 +490,7 @@ def key_points_box_html(
 ) -> str:
     from tools.affiliate_brief import brief_has_product_comparison, brief_products
     from tools.affiliate_product_ui import affiliate_key_points_box_html
-    from tools.knowledge_hub_seo import seo_key_points_box_html
+    from tools.article_html import seo_key_points_box_html
 
     slug = norm(article.get("slug"))
     intro = apply_vars(article.get("user_intent", ""))
@@ -639,7 +639,7 @@ def faq_items(
 
 
 def faq_html(items: list[dict[str, str]], *, section_num: int) -> str:
-    from tools.knowledge_hub_seo import faq_section_html
+    from tools.article_html import faq_section_html
 
     return faq_section_html(items, heading_id="article-sec-faq", section_num=section_num)
 
@@ -806,7 +806,6 @@ def build_article_html(
     by_slug: dict[str, dict[str, str]],
     *,
     term_hrefs: dict[str, str] | None = None,
-    glossary_categories: list[str] | None = None,
 ) -> str:
     slug = article["slug"]
     rel_path = Path("articles") / slug / "index.html"
@@ -920,12 +919,10 @@ def build_article_html(
         affiliate_brief=brief if has_product_hub else None,
     )
     from tools.affiliate_links import affiliate_related_box_html  # noqa: E402
-    from tools.build_glossary_pages import field_hub_slug  # noqa: E402
     from tools.internal_links import (  # noqa: E402
         guide_knowledge_hub_link_items,
         merge_related_boxes,
     )
-    from tools.knowledge_hub_seo import field_hub_page_exists  # noqa: E402
 
     if is_affiliate_article(article):
         related = affiliate_related_box_html(
@@ -936,16 +933,7 @@ def build_article_html(
         )
     else:
         article_links = parse_related_links(article.get("related_links", ""), by_slug, article)
-        hub_items = guide_knowledge_hub_link_items(
-            {
-                "genre": genre,
-                "tags": apply_vars(article.get("tags", "")),
-                "title": title,
-            },
-            categories=glossary_categories or [],
-            field_hub_slug_fn=field_hub_slug,
-            field_hub_exists_fn=field_hub_page_exists,
-        )
+        hub_items = guide_knowledge_hub_link_items()
         hub_box = (
             '<div class="related-box" aria-labelledby="guide-hub-links-title">'
             '<div id="guide-hub-links-title" class="related-box-title">知識ハブ</div>'
@@ -1320,19 +1308,6 @@ def main() -> int:
     skipped_affiliate = len(articles) - len(buildable)
     by_slug = {norm(a.get("slug")): a for a in buildable if norm(a.get("slug"))}
     term_hrefs: dict[str, str] | None = None
-    glossary_categories: list[str] = []
-    try:
-        from tools.build_glossary_pages import load_glossary_entries, make_term_lookup  # noqa: E402
-        from tools.internal_links import term_hrefs_for_auto_link  # noqa: E402
-
-        glossary_entries = load_glossary_entries()
-        if glossary_entries:
-            term_hrefs = term_hrefs_for_auto_link(make_term_lookup(glossary_entries))
-            glossary_categories = sorted(
-                {norm(e.get("category")) for e in glossary_entries if norm(e.get("category"))}
-            )
-    except Exception as exc:
-        print(f"Warning: glossary auto-link disabled: {exc}", file=sys.stderr)
     ARTICLES_DIR.mkdir(parents=True, exist_ok=True)
     clean_generated_dirs()
     from tools.guide_charts import inject as inject_passrate_chart  # noqa: E402
@@ -1351,7 +1326,6 @@ def main() -> int:
             article,
             by_slug,
             term_hrefs=term_hrefs,
-            glossary_categories=glossary_categories,
         )
         html_out = inject_passrate_chart(html_out, slug, current_grade)
         (out_dir / "index.html").write_text(html_out, encoding="utf-8")

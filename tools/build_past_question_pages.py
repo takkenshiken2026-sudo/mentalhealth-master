@@ -195,7 +195,6 @@ def page_meta_description(page: dict) -> str:
 
 Q_INDEX_CSS_VER = "20261214-related-box"
 
-GLOSSARY_CSV = ROOT / "data" / "glossary_terms.csv"
 
 
 def q_index_filter_chip_btn(
@@ -235,50 +234,6 @@ def parse_tags(raw: str) -> list[str]:
         if t.endswith(".pdf"):
             continue
         out.append(t)
-    return out
-
-
-def load_glossary_lookup() -> dict[str, str]:
-    from tools.build_glossary_pages import lookup_key, make_term_lookup, term_slug
-
-    if not GLOSSARY_CSV.is_file():
-        return {}
-    rows = list(csv.DictReader(GLOSSARY_CSV.read_text(encoding="utf-8-sig").splitlines()))
-    used: dict[str, str] = {}
-    entries = []
-    for row in rows:
-        term = norm(row.get("term"))
-        if not term:
-            continue
-        reading = norm(row.get("reading"))
-        legacy_slug = norm(row.get("slug"))
-        if legacy_slug:
-            slug_file = legacy_slug if legacy_slug.endswith(".html") else f"{legacy_slug}.html"
-            if slug_file in used:
-                raise ValueError(f"glossary_terms.csv: slug が重複しています: {legacy_slug}")
-            used[slug_file] = term
-        else:
-            slug_file = f"{term_slug(term, reading, used)}.html"
-        entries.append({"term": term, "slug_file": slug_file})
-    lookup = make_term_lookup(entries)
-    return {k: f"../terms/{v}" for k, v in lookup.items()}
-
-
-def glossary_links_for_tags(tags: list[str], lookup: dict[str, str]) -> list[dict]:
-    from tools.build_glossary_pages import lookup_key
-
-    out: list[dict] = []
-    seen: set[str] = set()
-    for tag in tags:
-        for key in (lookup_key(tag), tag):
-            href = lookup.get(key)
-            if not href or href in seen:
-                continue
-            seen.add(href)
-            out.append({"label": tag, "href": href})
-            break
-        if len(out) >= 3:
-            break
     return out
 
 
@@ -373,10 +328,6 @@ def text_to_html(text: str) -> str:
     return html.escape(text).replace("\n", "<br>\n")
 
 
-def normalize_glossary_href(href: str) -> str:
-    return re.sub(r"^(?:\.\./)+", "", href.lstrip("/"))
-
-
 GUIDE_LINK_FALLBACK_SLUGS = (
     "past-question-strategy",
     "study-plan",
@@ -386,7 +337,7 @@ GUIDE_LINK_FALLBACK_SLUGS = (
 
 
 def load_guide_articles() -> list[dict[str, str]]:
-    from tools.build_glossary_pages import load_guide_slugs
+    from tools.guide_slugs import load_guide_slugs
 
     return load_guide_slugs()
 
@@ -429,12 +380,9 @@ def parse_related_link_tokens(
     page: dict,
     rel_path: Path,
     pages_by_key: dict[tuple[int, int], dict],
-    glossary_lookup: dict[str, str],
     guides: list[dict[str, str]],
 ) -> list[tuple[str, str]]:
     """(相対href, ラベル)"""
-    from tools.build_glossary_pages import field_hub_slug, lookup_key
-    from tools.knowledge_hub_seo import field_hub_page_exists
 
     items: list[tuple[str, str]] = []
     seen: set[str] = set()
@@ -463,10 +411,6 @@ def parse_related_link_tokens(
                 rel_href(rel_path, f"articles/{slug}/index.html"),
                 label or (g["title"] if g else slug),
             )
-        elif kind == "term":
-            href = glossary_lookup.get(target) or glossary_lookup.get(lookup_key(target))
-            if href:
-                add(rel_href(rel_path, normalize_glossary_href(href)), label or target)
         elif kind == "past":
             m = re.match(r"^(\d{4})[-/](\d+)$", target.replace(" ", ""))
             if m:
@@ -485,14 +429,6 @@ def parse_related_link_tokens(
             add(rel_href(rel_path, "index.html#review"), label or "復習リスト")
         elif kind == "practice":
             add(rel_href(rel_path, "index.html#past"), label or "アプリで演習する")
-        elif kind == "field":
-            cat = page.get("category") or ""
-            if field_hub_page_exists(cat):
-                hub = field_hub_slug(cat)
-                add(
-                    rel_href(rel_path, f"terms/{hub}/index.html"),
-                    label or f"{cat}の用語一覧",
-                )
 
     return items
 
@@ -502,7 +438,6 @@ def build_related_links_html(
     row: dict,
     rel_path: Path,
     all_pages: list[dict],
-    glossary_lookup: dict[str, str],
     guides: list[dict[str, str]],
 ) -> str:
     pages_by_key = {(p["year"], p["qno"]): p for p in all_pages}
@@ -511,7 +446,6 @@ def build_related_links_html(
         page,
         rel_path,
         pages_by_key,
-        glossary_lookup,
         guides,
     )
 
@@ -535,21 +469,6 @@ def build_related_links_html(
                 rel_href(rel_path, pg["rel_path"]),
                 f"{ylabel} 第{other_q}問",
             )
-
-    for gl in glossary_links_for_tags(page.get("tags") or [], glossary_lookup):
-        href = rel_href(rel_path, normalize_glossary_href(gl["href"]))
-        add_auto(href, gl["label"])
-
-    from tools.build_glossary_pages import field_hub_slug
-    from tools.knowledge_hub_seo import field_hub_page_exists
-
-    cat = page.get("category") or ""
-    if field_hub_page_exists(cat):
-        hub = field_hub_slug(cat)
-        add_auto(
-            rel_href(rel_path, f"terms/{hub}/index.html"),
-            f"{cat}の用語一覧",
-        )
 
     for href_rel, title in guide_links_for_page(page.get("category") or "", guides):
         add_auto(rel_href(rel_path, href_rel), title)
@@ -645,7 +564,6 @@ def build_question_html(
     base_url: str,
     *,
     all_pages: list[dict],
-    glossary_lookup: dict[str, str],
     guides: list[dict[str, str]],
     question_catalog: list[dict],
 ) -> str:
@@ -692,7 +610,7 @@ def build_question_html(
         publish_root=ROOT,
     )
     related_html = build_related_links_html(
-        page, row, rel_path, all_pages, glossary_lookup, guides
+        page, row, rel_path, all_pages, guides
     )
     from tools.q_nav_cta import sequence_nav_html, solve_cta_html
 
@@ -1174,7 +1092,6 @@ def main() -> int:
         print(f"past pages: noindex（重複）{len(dup)}件 / index {len(pages) - len(dup)}件")
         for qid, why in dup.items():
             print(f"  {qid}: {why}")
-    glossary_lookup = load_glossary_lookup()
     guides = load_guide_articles()
     question_catalog = load_question_catalog(ROOT)
 
@@ -1191,7 +1108,6 @@ def main() -> int:
             out_file.relative_to(ROOT),
             base,
             all_pages=pages,
-            glossary_lookup=glossary_lookup,
             guides=guides,
             question_catalog=question_catalog,
         )

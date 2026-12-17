@@ -103,7 +103,7 @@ _SCRIPT = (
 
 def schedule_article_rel() -> str | None:
     """日程記事（schedule）のサイト内パス（articles/…/index.html）。この種に無ければ None。"""
-    from tools.build_glossary_pages import load_guide_slugs
+    from tools.guide_slugs import load_guide_slugs
     from tools.internal_links import resolve_published_guide_slug
 
     slug = resolve_published_guide_slug("schedule", {g["slug"]: g for g in load_guide_slugs()})

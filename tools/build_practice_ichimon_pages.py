@@ -43,12 +43,9 @@ from tools.build_past_question_pages import (  # noqa: E402
     ROBOTS_NOINDEX_FOLLOW,
     q_index_filter_chip_btn,
     build_stem_html,
-    glossary_links_for_tags,
     guide_links_for_page,
-    load_glossary_lookup,
     load_guide_articles,
     meta_description,
-    normalize_glossary_href,
     norm,
     parse_correct,
     parse_tags,
@@ -259,11 +256,8 @@ def build_practice_related_html(
     page: dict,
     rel_path: Path,
     all_pages: list[dict],
-    glossary_lookup: dict[str, str],
     guides: list[dict[str, str]],
 ) -> str:
-    from tools.build_glossary_pages import field_hub_slug
-    from tools.knowledge_hub_seo import field_hub_page_exists
 
     links: list[tuple[str, str]] = []
     seen: set[str] = set()
@@ -281,14 +275,6 @@ def build_practice_related_html(
         pg = by_no.get(other)
         if pg:
             add(rel_href(rel_path, pg["rel_path"]), f"実践演習 第{other}問")
-
-    for gl in glossary_links_for_tags(page.get("tags") or [], glossary_lookup):
-        add(rel_href(rel_path, normalize_glossary_href(gl["href"])), gl["label"])
-
-    cat = page.get("category") or ""
-    if field_hub_page_exists(cat):
-        hub = field_hub_slug(cat)
-        add(rel_href(rel_path, f"terms/{hub}/index.html"), f"{cat}の用語一覧")
 
     for href_rel, title in guide_links_for_page(page.get("category") or "", guides):
         add(rel_href(rel_path, href_rel), title)
@@ -313,11 +299,8 @@ def build_ichimon_related_html(
     page: dict,
     rel_path: Path,
     all_pages: list[dict],
-    glossary_lookup: dict[str, str],
     guides: list[dict[str, str]],
 ) -> str:
-    from tools.build_glossary_pages import field_hub_slug
-    from tools.knowledge_hub_seo import field_hub_page_exists
 
     links: list[tuple[str, str]] = []
     seen: set[str] = set()
@@ -336,14 +319,6 @@ def build_ichimon_related_html(
         if 0 <= j < len(ordered):
             pg = ordered[j]
             add(rel_href(rel_path, pg["rel_path"]), f"一問一答 {ichimon_display_label(pg['id'])}")
-
-    for gl in glossary_links_for_tags(page.get("tags") or [], glossary_lookup):
-        add(rel_href(rel_path, normalize_glossary_href(gl["href"])), gl["label"])
-
-    cat = page.get("category") or ""
-    if field_hub_page_exists(cat):
-        hub = field_hub_slug(cat)
-        add(rel_href(rel_path, f"terms/{hub}/index.html"), f"{cat}の用語一覧")
 
     for href_rel, title in guide_links_for_page(page.get("category") or "", guides):
         add(rel_href(rel_path, href_rel), title)
@@ -371,7 +346,6 @@ def build_practice_question_html(
     base_url: str,
     *,
     all_pages: list[dict],
-    glossary_lookup: dict[str, str],
     guides: list[dict[str, str]],
     question_catalog: list[dict],
 ) -> str:
@@ -421,7 +395,7 @@ def build_practice_question_html(
         publish_root=ROOT,
     )
     related_html = build_practice_related_html(
-        page, rel_path, all_pages, glossary_lookup, guides
+        page, rel_path, all_pages, guides
     )
     from tools.q_nav_cta import sequence_nav_html, solve_cta_html
 
@@ -529,7 +503,6 @@ def build_ichimon_question_html(
     base_url: str,
     *,
     all_pages: list[dict],
-    glossary_lookup: dict[str, str],
     guides: list[dict[str, str]],
     question_catalog: list[dict],
 ) -> str:
@@ -571,7 +544,7 @@ def build_ichimon_question_html(
         publish_root=ROOT,
     )
     related_html = build_ichimon_related_html(
-        page, rel_path, all_pages, glossary_lookup, guides
+        page, rel_path, all_pages, guides
     )
     from tools.q_nav_cta import sequence_nav_html, solve_cta_html
 
@@ -1051,7 +1024,6 @@ def main() -> int:
     build_practice = "practice" in static_modes
     build_ichimon = "ichimon" in static_modes
 
-    glossary_lookup = load_glossary_lookup()
     guides = load_guide_articles()
     question_catalog = load_question_catalog(ROOT)
 
@@ -1083,7 +1055,6 @@ def main() -> int:
                 out.relative_to(ROOT),
                 base,
                 all_pages=practice_pages,
-                glossary_lookup=glossary_lookup,
                 guides=guides,
                 question_catalog=question_catalog,
             ),
@@ -1128,7 +1099,6 @@ def main() -> int:
                 out.relative_to(ROOT),
                 base,
                 all_pages=ichimon_pages,
-                glossary_lookup=glossary_lookup,
                 guides=guides,
                 question_catalog=question_catalog,
             ),
