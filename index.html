@@ -1545,6 +1545,20 @@ body.is-solving .site-footer{display:none!important}
   ]
 }
 </script>
+<!-- 再読み込み時に、URL の画面（#past 等）へ切り替わるまでトップ画面が一瞬映るのを防ぐ。
+     HTML ではトップ画面が表示状態のため、起動処理（gotoPage）が切り替えるまで場所を残して隠す -->
+<script>
+(function(){
+  var h = location.hash || '', p = location.pathname || '';
+  if (/^#(past|orig|ichimondou|review|mocktest|past-play-\d+)$/.test(h) || /^\/(quiz\/(past|orig|ichimondou)|review)\/$/.test(p)) {
+    var de = document.documentElement;
+    de.classList.add('mhm-route-pending');
+    // 起動処理が何らかの理由で走らなかった場合でも、白いままにしない
+    setTimeout(function(){ de.classList.remove('mhm-route-pending'); }, 10000);
+  }
+})();
+</script>
+<style>html.mhm-route-pending #page-quiz-start{visibility:hidden}</style>
 <!--PWA_HEAD-->
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4178,6 +4192,7 @@ function shareIchiResultToX(){
 }
 
 function gotoPage(id, opts){
+  document.documentElement.classList.remove('mhm-route-pending'); // 再読み込み時のトップ隠しを解除
   if(id==='ichimondou'){ syncIchiPageVisibility(); if(typeof window.ensureIchimondouData==='function') window.ensureIchimondouData(); }
   if(id!=='quiz') showNextBtn(false, null);
   document.body.classList.toggle('is-solving', id==='quiz' || (id==='ichimondou' && ichiState.active));
