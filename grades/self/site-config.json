@@ -55,6 +55,14 @@
       ["../index.html", "III種 学習アプリ（実践演習・一問一答もアプリで演習できます）"]
     ]
   },
+  "examCountdown": {
+    "_note": "トップと過去問一覧に「第◯回試験（日付）まで あと◯日」の1行を出す（tools/exam_countdown.py）。残り日数は閲覧時に日本時間で計算。exams を省くと data/exam_schedule_mhm.csv の試験日を使う。ビルド日より前の試験日は出さず、閲覧日に試験日が残っていなければ行ごと隠す。enabled を false にするか、この項目を消すと非表示。",
+    "enabled": true,
+    "linkText": "日程・申込",
+    "exams": [
+      {"label": "第42回", "date": "2027-03-21"}
+    ]
+  },
   "topNoticeLines": [
   ],
   "basePath": "/self",
