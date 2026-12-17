@@ -1817,7 +1817,7 @@ body.is-solving .site-footer{display:none!important}
         <div class="mode-card-v2" onclick="gotoPage('past-config')">
           <div class="mode-num-v2">02</div>
           <div class="mode-body-v2">
-            <div class="mode-purpose-v2" id="mode-past-purpose" aria-live="polite">本番の出題傾向を押さえたい</div>
+            <div class="mode-purpose-v2" id="mode-past-purpose" aria-live="polite">本番の出題傾向を押さえたい（1年分掲載）</div>
             <div class="mode-title-v2">過去問</div>
           </div>
           <div class="mode-arrow-v2">›</div>
@@ -1825,7 +1825,7 @@ body.is-solving .site-footer{display:none!important}
         <div class="mode-card-v2" onclick="gotoPage('orig')">
           <div class="mode-num-v2">03</div>
           <div class="mode-body-v2">
-            <div class="mode-purpose-v2" id="mode-orig-purpose" aria-live="polite">本格的に実力をつけたい</div>
+            <div class="mode-purpose-v2" id="mode-orig-purpose" aria-live="polite">本格的に実力をつけたい（310問以上掲載）</div>
             <div class="mode-title-v2">実践演習</div>
           </div>
           <div class="mode-arrow-v2">›</div>
@@ -2172,7 +2172,35 @@ function applyCsvImportedQuestions() {
 </script>
 <script defer src="exam-site-data-practice.js"></script>
 <script defer src="exam-site-data-past.js"></script>
-<script defer src="exam-site-data-ichimondou.js"></script>
+<!-- 一問一答のデータ（展開後約800KB、3本で最大）は起動を待たせないよう後から読み込む（ensureIchimondouData） -->
+<script>
+(function(){
+  var p = null;
+  window.ichimondouDataReady = function(){
+    return typeof window.ICHIMONDOU_ROWS !== 'undefined' && Array.isArray(window.ICHIMONDOU_ROWS);
+  };
+  // 読み込み失敗時も resolve する（従来どおり過去問からの変換に切り替わる）
+  window.ensureIchimondouData = function(){
+    if (window.ichimondouDataReady()) return Promise.resolve(true);
+    if (p) return p;
+    p = new Promise(function(resolve){
+      var s = document.createElement('script');
+      s.src = 'exam-site-data-ichimondou.js';
+      s.async = true;
+      s.onload = function(){ resolve(window.ichimondouDataReady()); };
+      s.onerror = function(){ p = null; window.__ichimondouLoadFailed = true; resolve(false); };
+      document.head.appendChild(s);
+    });
+    return p;
+  };
+  // 起動後、手が空いたときに先回りで読み込む（多くの場合、一問一答を開く前に読み終わる）
+  window.addEventListener('load', function(){
+    var go = function(){ window.ensureIchimondouData(); };
+    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 3000 });
+    else setTimeout(go, 1500);
+  });
+})();
+</script>
 <script>
 
 // ===== GAMIFICATION ENGINE =====
@@ -3512,15 +3540,13 @@ function updateQuizStartModeStats() {
   } else {
     practiceN = collectPracticeQuestionsFlat().length;
   }
-  if (pastPurpose) {
-    pastPurpose.textContent = years > 0
-      ? '本番の出題傾向を押さえたい（' + years + '年分掲載）'
-      : '本番の出題傾向を押さえたい';
+  // データ読込前（件数0）は、ビルド時に書き込んだ件数入りの文言をそのまま残す
+  // （tools/csv_to_exam_site_past_js.py が index.html に同じ文言を書き込む）
+  if (pastPurpose && years > 0) {
+    pastPurpose.textContent = '本番の出題傾向を押さえたい（' + years + '年分掲載）';
   }
-  if (origPurpose) {
-    origPurpose.textContent = practiceN > 0
-      ? '本格的に実力をつけたい（' + formatQuizCountJa(practiceN) + '問以上掲載）'
-      : '本格的に実力をつけたい';
+  if (origPurpose && practiceN > 0) {
+    origPurpose.textContent = '本格的に実力をつけたい（' + formatQuizCountJa(practiceN) + '問以上掲載）';
   }
 }
 window.updateQuizStartModeStats = updateQuizStartModeStats;
@@ -3768,7 +3794,22 @@ function selIchiCount(n) {
   });
 }
 
+function _withIchimondouData(fn, btn) {
+  if (typeof window.ichimondouDataReady !== 'function' || window.ichimondouDataReady()) return false;
+  if (window.__ichimondouLoadFailed) return false; // 読み込めなかったら従来どおり過去問から作る
+  if (btn && btn.disabled) return true; // 読み込み待ちの二重押し
+  const html = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.textContent = '問題を読み込み中…'; }
+  window.ensureIchimondouData().then(function(){
+    if (btn) { btn.disabled = false; btn.innerHTML = html; }
+    fn();
+  });
+  return true;
+}
+
 function beginIchimondouSession() {
+  // 一問一答のデータは後から読み込むため、未読込なら読み込みを待ってから始める
+  if (_withIchimondouData(beginIchimondouSession, document.querySelector('button[onclick^="beginIchimondouSession"]'))) return;
   const chip = document.querySelector('#ichi-field-chips .chip.on');
   const raw = chip ? chip.getAttribute('data-field') : '';
   const fieldFilter = raw === '' || raw == null ? null : raw;
@@ -3805,6 +3846,7 @@ function startIchimondou() {
 }
 
 function continueIchiSession() {
+  if (_withIchimondouData(continueIchiSession)) return;
   syncMissionPopupBaseline();
   const fieldFilter = ichiState.fieldFilter;
   const pool = buildIchiSourcePool(fieldFilter);
@@ -4136,7 +4178,7 @@ function shareIchiResultToX(){
 }
 
 function gotoPage(id, opts){
-  if(id==='ichimondou') syncIchiPageVisibility();
+  if(id==='ichimondou'){ syncIchiPageVisibility(); if(typeof window.ensureIchimondouData==='function') window.ensureIchimondouData(); }
   if(id!=='quiz') showNextBtn(false, null);
   document.body.classList.toggle('is-solving', id==='quiz' || (id==='ichimondou' && ichiState.active));
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -7992,6 +8034,27 @@ if(document.readyState==='loading'){
 } else {
   __bootInit();
 }
+
+// 問題データ（defer）の読み込みを待たずに、トップ画面のうち利用者の記録とサイト設定だけで
+// 描ける部分（レベル・ミッション・弱点対策カード・有料教材枠）を先に描く。
+// 以前は起動まで約3秒これらが無く、起動時に差し込まれて画面が押し下げられていた。
+// 起動処理（__bootApp / __bootInit）が同じ内容で描き直すため、表示は変わらない。
+(function __earlyPaintQuizStart(){
+  if(document.readyState!=='loading') return; // 既に起動処理が走っている
+  const h=(location.hash||'').replace(/^#/,'');
+  if(h && h!=='quiz-start') return;
+  const start=document.getElementById('page-quiz-start');
+  if(!start||!start.classList.contains('active')) return;
+  try{
+    // __bootApp と同じゲスト入場（2回実行しても結果は同じ）
+    const g='__guest__';
+    if(!db[g]){db[g]={name:'ゲスト',plan:'free',answers:{},sessions:[],streak:0};saveDB();}
+    if(!currentUser) currentUser={email:g,name:'ゲスト'};
+  }catch(e){ return; }
+  try{ renderDailyStatus(); }catch(e){}
+  try{ injectQuizStartEnhancements(); }catch(e){}
+  try{ renderTopAffiliateBanner(); }catch(e){}
+})();
 
 })();
 </script>
