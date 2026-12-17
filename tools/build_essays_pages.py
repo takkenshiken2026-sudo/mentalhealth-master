@@ -217,7 +217,6 @@ def build_index_html(essays: list[dict[str, str]]) -> str:
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
-{seo_editorial_head_fonts()}
 <link rel="stylesheet" href="{pre}site-pages.css">
 <link rel="stylesheet" href="{pre}site-theme.css">
 {ESSAY_STYLE}</head>
@@ -328,7 +327,6 @@ def build_detail_html(row: dict[str, str], *, prev_slug: str | None, next_slug: 
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
-{seo_editorial_head_fonts()}
 <link rel="stylesheet" href="{pre}site-pages.css">
 <link rel="stylesheet" href="{pre}site-theme.css">
 {ESSAY_STYLE}</head>

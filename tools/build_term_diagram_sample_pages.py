@@ -135,7 +135,6 @@ def build_diagram_samples_index() -> str:
 <title>{html.escape(title)}</title>
 <meta name="description" content="用語解説記事向け HTML 図解の執筆サンプル一覧。">
 {sample_robots_meta()}
-{HEAD_FONTS}
 <link rel="stylesheet" href="../../site-pages.css?v={TERMS_INDEX_CSS_VER}">
 <link rel="stylesheet" href="../../site-theme.css">
 <script>document.documentElement.classList.add("js");</script>
@@ -204,7 +203,6 @@ def build_standalone_diagram_page(diagram_id: str, base_url: str) -> str:
 <title>{html.escape(page_title)}</title>
 <meta name="description" content="{html.escape(title)}の HTML 図解サンプル。">
 {sample_robots_meta()}
-{HEAD_FONTS}
 <link rel="stylesheet" href="../../site-pages.css?v={TERMS_INDEX_CSS_VER}">
 <link rel="stylesheet" href="../../site-theme.css">
 <script>document.documentElement.classList.add("js");</script>

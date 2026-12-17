@@ -1076,7 +1076,6 @@ def build_article_html(
 <script type="application/ld+json">
 {json.dumps(json_ld, ensure_ascii=False, indent=2)}
 </script>
-{seo_editorial_head_fonts()}
 {seo_editorial_stylesheet_links(rel_path, site_pages_ver=GUIDE_PAGES_CSS_VER)}
 </head>
 <body class="{shell_body_class('guide-article-page')}">
@@ -1253,7 +1252,6 @@ def build_index_html(articles: list[dict[str, str]]) -> str:
 <script type="application/ld+json">
 {ld_json}
 </script>
-{seo_editorial_head_fonts()}
 <link rel="stylesheet" href="../site-pages.css">
 <link rel="stylesheet" href="../site-theme.css">
 </head>

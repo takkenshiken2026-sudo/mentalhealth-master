@@ -1049,7 +1049,6 @@ def build_term_html(
 <script type="application/ld+json">
 {json.dumps(json_ld, ensure_ascii=False, indent=2)}
 </script>
-{seo_editorial_head_fonts()}
 {css_links}
 </head>
 <body class="{shell_body_class('term-article-page')}">
@@ -1155,7 +1154,6 @@ def build_field_hub_html(
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=2)}
 </script>
-{HEAD_FONTS}
 <link rel="stylesheet" href="{html.escape(rel_css(rel_path))}">
 <link rel="stylesheet" href="{html.escape(rel_theme_css(rel_path))}">
 </head>
@@ -1280,7 +1278,6 @@ def build_terms_index(entries: list[dict], base_url: str) -> str:
 <script type="application/ld+json">
 {ld_json}
 </script>
-{HEAD_FONTS}
 <link rel="stylesheet" href="../site-pages.css?v={TERMS_INDEX_CSS_VER}">
 <link rel="stylesheet" href="../site-theme.css">
 <script>document.documentElement.classList.add("js");</script>

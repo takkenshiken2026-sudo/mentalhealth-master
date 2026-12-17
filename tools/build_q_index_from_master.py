@@ -28,9 +28,7 @@ MASTER_JS = ROOT / "eisei1-master-data.js"
 OUT = ROOT / "q" / "index.html"
 SITEMAP = ROOT / "sitemap.xml"
 
-HEAD_FONTS = """<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">"""
+HEAD_FONTS = ""  # Webフォントは読み込まない（端末標準の書体を使う）
 
 
 def extract_js_array_literal(src: str, start: int) -> str:
@@ -202,7 +200,6 @@ def build_html(questions: list[dict], base_url: str) -> str:
 <meta property="og:title" content="過去問・演習問題一覧｜{html.escape(brand_name())}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(public_url(base_url, "q/index.html"))}">
-{HEAD_FONTS}
 <link rel="stylesheet" href="../site-pages.css?v=20260520-q-index-ux">
 <link rel="stylesheet" href="../site-theme.css">
 </head>

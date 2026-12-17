@@ -71,9 +71,7 @@ from tools.seo_utils import hub_collection_jsonld
 DATA_CSV = ROOT / "data" / "past_questions.csv"
 Q_ROOT = ROOT / "q"
 BASE_DEFAULT = clean_origin()
-HEAD_FONTS = """<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">"""
+HEAD_FONTS = ""  # Webフォントは読み込まない（端末標準の書体を使う）
 
 LABELS = [("ア", "statement_a"), ("イ", "statement_b"), ("ウ", "statement_c"), ("エ", "statement_d")]
 
@@ -759,7 +757,6 @@ def build_question_html(
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
-{HEAD_FONTS}
 <link rel="stylesheet" href="{html.escape(css_href)}">
 <link rel="stylesheet" href="{html.escape(theme_href)}">
 <script type="application/ld+json">
@@ -1059,7 +1056,6 @@ def build_q_index(pages: list[dict], base_url: str) -> str:
 <meta name="twitter:card" content="summary_large_image">
 {ROBOTS_INDEX_FOLLOW if pages else ROBOTS_NOINDEX_FOLLOW}
 <link rel="canonical" href="{html.escape(public_url(base_url, "q/index.html"))}">
-{HEAD_FONTS}
 <link rel="stylesheet" href="../site-pages.css?v={Q_INDEX_CSS_VER}">
 <link rel="stylesheet" href="../site-theme.css">
 {q_index_jsonld}

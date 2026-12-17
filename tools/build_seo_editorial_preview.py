@@ -65,7 +65,6 @@ def main() -> int:
 <title>SEO記事スタイルプレビュー｜seo-editorial.css</title>
 <meta name="description" content="試験ガイド・用語解説向け typography / color の調整プレビュー">
 <meta name="robots" content="noindex, nofollow">
-{seo_editorial_head_fonts()}
 {styles}
 </head>
 <body class="{shell_body_class('seo-editorial-preview-page')}">

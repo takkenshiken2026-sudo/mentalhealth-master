@@ -260,7 +260,6 @@ def build_page_html() -> str:
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
-{seo_editorial_head_fonts()}
 {seo_editorial_stylesheet_links(REL_PATH, site_pages_ver=EXAM_DATES_CSS_VER)}
 <script type="application/ld+json">
 {json.dumps(json_ld, ensure_ascii=False, indent=2)}

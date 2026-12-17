@@ -471,7 +471,6 @@ def build_practice_question_html(
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
-{HEAD_FONTS}
 <link rel="stylesheet" href="{html.escape(rel_css(rel_path))}">
 <link rel="stylesheet" href="{html.escape(rel_theme_css(rel_path))}">
 <script type="application/ld+json">
@@ -624,7 +623,6 @@ def build_ichimon_question_html(
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
-{HEAD_FONTS}
 <link rel="stylesheet" href="{html.escape(rel_css(rel_path))}">
 <link rel="stylesheet" href="{html.escape(rel_theme_css(rel_path))}">
 <script type="application/ld+json">
@@ -854,7 +852,6 @@ def build_mode_index(
 <meta property="og:description" content="{html.escape(desc)}">
 {ROBOTS_INDEX_FOLLOW if indexable else ROBOTS_NOINDEX_FOLLOW}
 <link rel="canonical" href="{html.escape(public_url(base_url, canonical_rel))}">
-{HEAD_FONTS}
 <link rel="stylesheet" href="../../site-pages.css?v={Q_INDEX_CSS_VER}">
 <link rel="stylesheet" href="../../site-theme.css">
 {mode_index_jsonld}

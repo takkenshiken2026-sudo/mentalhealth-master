@@ -449,7 +449,6 @@ def build_compare_detail_html(
 <script type="application/ld+json">
 {json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=2)}
 </script>
-{seo_editorial_head_fonts()}
 {css_href}
 </head>
 <body class="{shell_body_class('compare-article-page')}">
@@ -575,7 +574,6 @@ def build_compare_index(entries: list[dict], base_url: str) -> str:
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=2)}
 </script>
-{seo_editorial_head_fonts()}
 <link rel="stylesheet" href="../../site-pages.css?v={TERMS_INDEX_CSS_VER}">
 <link rel="stylesheet" href="../../site-theme.css">
 <script>document.documentElement.classList.add("js");</script>
