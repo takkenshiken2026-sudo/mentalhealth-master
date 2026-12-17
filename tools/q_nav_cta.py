@@ -57,7 +57,9 @@ def _seq_label(mode: str, page: dict) -> str:
     """連番ナビに表示する短いラベル。"""
     if mode in ("past", "practice"):
         return f'第{page.get("qno")}問'
-    return str(page.get("id") or "")
+    from tools.q_page_seo import ichimon_display_label
+
+    return ichimon_display_label(str(page.get("id") or ""))
 
 
 def sequence_neighbors(

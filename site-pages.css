@@ -5890,9 +5890,10 @@ html:not(.js) .terms-idx-seo-fallback .terms-idx-seo-list a {
     padding: 7px 8px;
     vertical-align: top;
   }
+  /* 番号列は「第1200問」が1行で収まる固定幅（割合指定だと狭い端末ではみ出す）。残りを問題文に回す */
   .q-index-page .q-year-table th:nth-child(1),
   .q-index-page .q-year-table td:nth-child(1) {
-    width: 14%;
+    width: calc(5em + 16px);
   }
   .q-index-page .q-year-table th:nth-child(2),
   .q-index-page .q-year-table td:nth-child(2) {
@@ -5900,7 +5901,7 @@ html:not(.js) .terms-idx-seo-fallback .terms-idx-seo-list a {
   }
   .q-index-page .q-year-table th:nth-child(3),
   .q-index-page .q-year-table td:nth-child(3) {
-    width: 62%;
+    width: auto;
   }
   .q-index-page .q-year-table th {
     font-size: var(--fs-tiny);

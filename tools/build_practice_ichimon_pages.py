@@ -73,6 +73,7 @@ from tools.html_footer import (  # noqa: E402
     site_page_wrap_open,
 )
 from tools.q_page_seo import (
+    ichimon_display_label,
     index_lead,
     index_meta_description,
     index_search_index_suffix,
@@ -123,7 +124,7 @@ INDEX_CONFIG: dict[str, dict] = {
         "groupPrefix": "group",
         "groupLabel": "分野",
         "searchInputLabel": "一問一答検索",
-        "searchPlaceholder": "例：2026-01-1、分野名、問題文…",
+        "searchPlaceholder": "例：第1問、分野名、問題文…",
         "emptyTitle": "条件に一致する一問一答がありません",
         "emptyHint": "検索語を短くするか、分野・学習状況を「すべて」に戻してお試しください。",
         "appLinkTemplate": "../index.html#ichimondou",
@@ -332,7 +333,7 @@ def build_ichimon_related_html(
     for j in (idx - 1, idx + 1):
         if 0 <= j < len(ordered):
             pg = ordered[j]
-            add(rel_href(rel_path, pg["rel_path"]), f"一問一答 {pg['id']}")
+            add(rel_href(rel_path, pg["rel_path"]), f"一問一答 {ichimon_display_label(pg['id'])}")
 
     for gl in glossary_links_for_tags(page.get("tags") or [], glossary_lookup):
         add(rel_href(rel_path, normalize_glossary_href(gl["href"])), gl["label"])
@@ -946,7 +947,7 @@ def build_practice_index_table_row(page: dict) -> str:
 
 def build_ichimon_index_table_row(page: dict) -> str:
     href = html.escape(page["href_rel"])
-    label = html.escape(page["id"])
+    label = html.escape(ichimon_display_label(page["id"]))
     app_id = html.escape(page["id"], quote=True)
     preview = stem_preview(page.get("statement") or "")
     preview_cell = (
@@ -959,7 +960,7 @@ def build_ichimon_index_table_row(page: dict) -> str:
         f' data-app-id="{app_id}"'
         f' data-href="{html.escape(page["href_rel"], quote=True)}"'
         f' data-category="{html.escape(page["category"], quote=True)}">'
-        f'<td class="q-year-table-no" data-label="ID"><a href="{href}">{label}</a></td>'
+        f'<td class="q-year-table-no" data-label="問"><a href="{href}">{label}</a></td>'
         f'<td class="q-year-table-cat" data-label="分野">{html.escape(page["category"])}</td>'
         f'<td class="q-year-table-desc" data-label="問題文"><span class="q-year-table-desc-text">{preview_cell}</span></td>'
         "</tr>"
@@ -1009,12 +1010,13 @@ def ichimon_index_item_dict(page: dict) -> dict:
         head = rid.split("-", 1)[0]
         if head.isdigit():
             year = int(head)
-    search_bits = [rid, page["category"], str(year), preview, *tags]
+    label = ichimon_display_label(rid)
+    search_bits = [label, rid, page["category"], str(year), preview, *tags]
     return {
         "appId": rid,
         "year": year,
         "qno": 0,
-        "label": rid,
+        "label": label,
         "category": page["category"],
         "href": page["href_rel"],
         "preview": preview,
