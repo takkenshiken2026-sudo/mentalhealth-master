@@ -137,7 +137,7 @@ def apply_ga4_measurement_ids(text: str) -> str:
 
 def quiz_start_heading() -> str:
     """トップ（quiz-start）の見出し（ページ唯一の h1）とパンくずの文言。"""
-    return f"{exam_name()}の無料問題集"
+    return f"{exam_name()}の無料対策サイト"
 
 
 _QUIZ_START_TITLE_RE = re.compile(
