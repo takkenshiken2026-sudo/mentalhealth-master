@@ -73,8 +73,10 @@ from tools.html_footer import (  # noqa: E402
     site_page_wrap_open,
 )
 from tools.q_page_seo import (
+    compact_index_items_json,
     ichimon_display_label,
     index_lead,
+    static_asset_ver,
     index_meta_description,
     index_search_index_suffix,
     index_search_placeholder,
@@ -818,8 +820,10 @@ def build_mode_index(
             q_index_filter_chip_btn("q-index-chip-btn", "data-cat", cat, cat, count=count)
         )
 
-    json_data = json.dumps(index_items, ensure_ascii=False)
-    json_config = json.dumps(cfg, ensure_ascii=False)
+    json_data = compact_index_items_json(index_items)
+    json_config = json.dumps(
+        {**cfg, "searchSuffix": index_search_index_suffix()}, ensure_ascii=False
+    )
     group_label = cfg["groupLabel"]
 
     header = site_page_header(rel_path, current=current)
@@ -917,7 +921,7 @@ def build_mode_index(
 <button type="button" class="q-index-top" id="q-index-top" aria-label="ページ上部へ">↑</button>
 <script type="application/json" id="q-index-config">{json_config}</script>
 <script type="application/json" id="q-index-data">{json_data}</script>
-<script defer src="../../site-q-index.js"></script>
+<script defer src="../../site-q-index.js?v={static_asset_ver('site-q-index.js')}"></script>
 </body>
 </html>
 """

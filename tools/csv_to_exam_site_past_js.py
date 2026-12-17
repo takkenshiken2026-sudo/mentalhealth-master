@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import csv
 import json
+import html
 import re
 import sys
 from pathlib import Path
@@ -188,6 +189,32 @@ def write_practice_js(practice_objs: list[dict]) -> None:
     OUT_PRACTICE_JS.write_text(payload, encoding="utf-8")
 
 
+INDEX_HTML = ROOT / "index.html"
+
+
+def sync_index_mode_counts(years: int, practice_n: int) -> None:
+    """トップのモード選択カードの件数表示を index.html に書き込む。
+
+    アプリは問題データの読み込み後に同じ文言を表示する（updateQuizStartModeStats）。
+    静的な HTML にも入れておかないと、読み込みまでの数秒間は件数が無く、後から文字が増える。
+    """
+    if not INDEX_HTML.is_file():
+        return
+    text = INDEX_HTML.read_text(encoding="utf-8")
+    past = "本番の出題傾向を押さえたい" + (f"（{years}年分掲載）" if years > 0 else "")
+    orig = "本格的に実力をつけたい" + (f"（{practice_n:,}問以上掲載）" if practice_n > 0 else "")
+    new = text
+    for el_id, label in (("mode-past-purpose", past), ("mode-orig-purpose", orig)):
+        new = re.sub(
+            rf'(<div class="mode-purpose-v2" id="{el_id}"[^>]*>)[^<]*(</div>)',
+            lambda m: m.group(1) + html.escape(label) + m.group(2),
+            new,
+            count=1,
+        )
+    if new != text:
+        INDEX_HTML.write_text(new, encoding="utf-8")
+
+
 def main() -> int:
     if not DATA_CSV.is_file():
         print(f"入力がありません: {DATA_CSV}", file=sys.stderr)
@@ -229,6 +256,7 @@ def main() -> int:
 
     payload = "\n".join(lines)
     OUT_JS.write_text(payload, encoding="utf-8")
+    sync_index_mode_counts(len(year_labels), len(practice_objs))
     print(
         f"Wrote {OUT_JS} (過去問 {len(objs)} 問, 実践演習 {len(practice_objs)} 問, 年度ラベル {len(year_labels)})"
     )

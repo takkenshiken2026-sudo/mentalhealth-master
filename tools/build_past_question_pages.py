@@ -309,14 +309,6 @@ def index_item_dict(page: dict) -> dict:
     }
 
 
-def _append_index_search_keywords(item: dict) -> dict:
-    from tools.q_page_seo import index_search_index_suffix
-
-    item = dict(item)
-    item["search"] = f"{item.get('search', '')} {index_search_index_suffix()}".strip()
-    return item
-
-
 def build_index_table_row(page: dict) -> str:
     href = html.escape(page["href_rel"])
     label = f"第{page['qno']}問"
@@ -937,9 +929,23 @@ def build_q_index(pages: list[dict], base_url: str) -> str:
         q_index_filter_chip_btn("q-index-status-btn", "data-status", "exempt", "免除"),
         q_index_filter_chip_btn("q-index-status-btn", "data-status", "invalid", "無効"),
     ]
-    json_data = json.dumps(
-        [_append_index_search_keywords(index_item_dict(pg)) for pg in index_pages],
+    from tools.q_page_seo import (
+        compact_index_items_json,
+        index_search_index_suffix,
+        static_asset_ver,
+    )
+
+    json_data = compact_index_items_json([index_item_dict(pg) for pg in index_pages])
+    json_config = json.dumps(
+        {
+            "variant": "past",
+            "groupBy": "category",
+            "groupPrefix": "group",
+            "groupLabel": "分野",
+            "searchSuffix": index_search_index_suffix(),
+        },
         ensure_ascii=False,
+        separators=(",", ":"),
     )
     status_chips_html = "".join(status_chips)
     category_chips = [
@@ -1122,9 +1128,9 @@ def build_q_index(pages: list[dict], base_url: str) -> str:
 {q_index_footer}
 {site_page_wrap_close()}
 <button type="button" class="q-index-top" id="q-index-top" aria-label="ページ上部へ">↑</button>
-<script type="application/json" id="q-index-config">{{"variant":"past","groupBy":"category","groupPrefix":"group","groupLabel":"分野"}}</script>
+<script type="application/json" id="q-index-config">{json_config}</script>
 <script type="application/json" id="q-index-data">{json_data}</script>
-<script defer src="../site-q-index.js"></script>
+<script defer src="../site-q-index.js?v={static_asset_ver('site-q-index.js')}"></script>
 </body>
 </html>
 """

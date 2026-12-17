@@ -212,6 +212,12 @@ def build(grade_id: str, *, keep_stage: bool = False) -> Path:
         env = {**os.environ, "EXAM_SITE_ROOT": str(site), "EXAM_SKELETON": "1"}
         subprocess.run([sys.executable, "tools/build_all.py"], cwd=site, check=True, env=env)
 
+        # 「中身が変わった日」の記録（tools/page_dates.py）を種のデータに書き戻す。
+        # 書き戻さないと次回も初回扱いになり、更新日が毎回ずれる。
+        dates_src = site / "data" / "page_dates.json"
+        if dates_src.is_file():
+            shutil.copy2(dates_src, grade.data_dir / "page_dates.json")
+
         src_out = site / "public_site"
         if not src_out.is_dir():
             raise SystemExit(f"[{grade_id}] stage に public_site が生成されませんでした: {src_out}")

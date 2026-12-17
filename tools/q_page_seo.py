@@ -223,9 +223,56 @@ def ichimon_display_label(question_id: str) -> str:
 
 
 def index_search_index_suffix() -> str:
-    """一覧 JSON の search 列に足す共通キーワード。"""
+    """一覧の検索対象に足す共通キーワード（#q-index-config の searchSuffix で渡す）。"""
     c = seo_copy()
     return f"{c['mockExam']} {c['studyModes']}"
+
+
+# 一覧 JSON で省略する既定値（site-q-index.js 側で未指定＝この値として扱う）
+_INDEX_ITEM_DEFAULTS = {
+    "year": 0,
+    "qno": 0,
+    "wareki": "",
+    "tags": [],
+    "exempt": False,
+    "invalidated": False,
+}
+
+
+def static_asset_ver(rel: str) -> str:
+    """静的ファイルの中身から作る版番号（?v=）。中身が変わったときだけ URL が変わり、
+    古い JS がキャッシュに残って新しい HTML と食い違うのを防ぐ。"""
+    import hashlib
+    from pathlib import Path
+
+    p = Path(__file__).resolve().parent.parent / rel
+    try:
+        return hashlib.sha1(p.read_bytes()).hexdigest()[:10]
+    except OSError:
+        return ""
+
+
+def compact_index_items_json(items: list[dict]) -> str:
+    """問題一覧の #q-index-data を小さくして JSON 文字列で返す。
+
+    - search は label・分野・問題文・タグ等をつなげ直しただけの重複なので出力しない
+      （site-q-index.js が同じ並びで組み立て、共通キーワードは config の searchSuffix で足す）
+    - 既定値の項目は省く。区切りの空白も詰める。
+    一問一答一覧では 846KB → 約4割に減る（2026-12 表示速度改善）。
+    """
+    import json
+
+    out = []
+    for item in items:
+        d = {k: v for k, v in item.items() if k != "search"}
+        for k, default in _INDEX_ITEM_DEFAULTS.items():
+            if k in d and d[k] == default:
+                del d[k]
+        qno = d.get("qno")
+        if qno and d.get("label") == f"第{qno}問":
+            del d["label"]
+        out.append(d)
+    return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
 
 def index_h1(mode: str) -> str:
