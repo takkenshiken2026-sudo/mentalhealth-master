@@ -210,9 +210,16 @@ def question_meta_description(
 
 
 def index_search_placeholder(mode: str) -> str:
-    if mode == "ichimon":
-        return "例：2026-01-1、分野、問題文…"
     return "例：第1問、分野、問題文…"
+
+
+def ichimon_display_label(question_id: str) -> str:
+    """一問一答の表示用番号。内部ID（ichi-0001）は利用者に意味が無いため「第1問」で表示する。
+
+    URL・data 属性・並び順には内部IDをそのまま使う（ここは表示だけ）。
+    """
+    m = re.search(r"(\d+)$", question_id or "")
+    return f"第{int(m.group(1))}問" if m else (question_id or "")
 
 
 def index_search_index_suffix() -> str:
@@ -283,7 +290,7 @@ def question_h1(
         return f"{ex} {label} {yp}第{qno}問（{category}）"
     if mode == "practice":
         return f"{ex} {label} 第{qno}問（{category}）"
-    return f"{ex} {label} {question_id}（{category}）"
+    return f"{ex} {label} {ichimon_display_label(question_id)}（{category}）"
 
 
 def question_page_title(
@@ -326,4 +333,4 @@ def question_meta_headline(
         return f"{ex}の{label} {_past_year_prefix(year, year_label)}第{qno}問"
     if mode == "practice":
         return f"{ex}の{label} 第{qno}問"
-    return f"{ex}の{label} {question_id}"
+    return f"{ex}の{label} {ichimon_display_label(question_id)}"

@@ -598,7 +598,6 @@ def build_detail_html(
 <script type="application/ld+json">
 {json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=2)}
 </script>
-{seo_editorial_head_fonts()}
 {editorial_css}
 </head>
 <body class="{shell_body_class(spec.article_body_class)}">
@@ -714,7 +713,6 @@ def build_index_html(spec: HubSpec, entries: list[dict], base_url: str) -> str:
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False, indent=2)}
 </script>
-{seo_editorial_head_fonts()}
 <link rel="stylesheet" href="../../site-pages.css?v={TERMS_INDEX_CSS_VER}">
 <link rel="stylesheet" href="../../site-theme.css">
 <script>document.documentElement.classList.add("js");</script>

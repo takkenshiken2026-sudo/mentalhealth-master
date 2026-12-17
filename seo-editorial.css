@@ -18,7 +18,7 @@ body.mistakes-article-page,
 body.sokuhou-page,
 body.seo-editorial-preview-page {
   /* --- タイポグラフィ --- */
-  --seo-font-body: var(--font, "Noto Sans JP", sans-serif);
+  --seo-font-body: var(--font, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif);
   --seo-font-heading: var(--seo-font-body);
   --seo-fs-body: 16px;
   --seo-fs-lead: 16px;
@@ -1637,7 +1637,7 @@ body.seo-editorial-preview-page .seo-editorial.seo-article-card .related-box-tit
 .prchart-block{--prchart-accent:#1C7A40;--prchart-accent-dark:#145e30;}
 .seo-editorial .prchart-figure{margin:24px 0 8px;}
 .seo-editorial .prchart-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--seo-table-border,rgba(0,0,0,.16));background:#fff;padding:12px 10px 6px;}
-.seo-editorial .prchart-svg{display:block;width:100%;min-width:600px;height:auto;font-family:var(--seo-font-body,"Noto Sans JP",sans-serif);}
+.seo-editorial .prchart-svg{display:block;width:100%;min-width:600px;height:auto;font-family:var(--seo-font-body,sans-serif);}
 .prchart-grid{stroke:rgba(0,0,0,.10);stroke-width:1;}
 .prchart-axis{stroke:rgba(0,0,0,.45);stroke-width:1.5;}
 .prchart-avg{stroke:#b45309;stroke-width:1.5;stroke-dasharray:5 4;}

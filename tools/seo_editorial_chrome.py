@@ -33,10 +33,11 @@ def rel_path_prefix(rel_path: Path) -> str:
 
 
 def seo_editorial_head_fonts() -> str:
-    """Google Fonts。 serif を足す場合は docs/seo-editorial-typography.md を参照。"""
-    return """<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">"""
+    """Webフォントは読み込まない（表示速度のため端末標準の書体を使う。site-pages.css の --font 参照）。
+
+    既存テンプレートとの互換のため関数は残し、空文字を返す。
+    """
+    return ""
 
 
 def seo_editorial_stylesheet_links(

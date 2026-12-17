@@ -25,7 +25,7 @@ Use this rule when editing exam-site SEO articles, term pages, article CSVs, gen
 - Reliability and basic info are **tables**. Reliability rows: author, reviewer/check, fact-check date, primary sources only.
 - Body h2 uses small number badges; reliability, FAQ, basic info, official blocks are **not** numbered.
 - Readable width ~860px desktop; mobile-friendly collapse.
-- `Noto Sans JP`; font sizes from scale: 11, 12, 13, 14, 16, 19, 24px.
+- System fonts only (no web fonts, for speed): `var(--font)`; font sizes from scale: 11, 12, 13, 14, 16, 19, 24px.
 - Table headers: bg `#2b2b2b`, text white; body cells `#121212`.
 
 ## Public vs operator content (mandatory)

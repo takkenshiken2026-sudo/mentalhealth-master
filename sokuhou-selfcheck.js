@@ -63,32 +63,32 @@
     ctx.textAlign = "left";
     // ヘッダー
     ctx.fillStyle = ACCENT;
-    ctx.font = "700 28px 'Noto Sans JP', sans-serif";
+    ctx.font = "700 28px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif";
     ctx.fillText("メンタルヘルス・マネジメント検定 解答速報", 60, 92);
     ctx.fillStyle = "#111827";
-    ctx.font = "700 40px 'Noto Sans JP', sans-serif";
+    ctx.font = "700 40px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif";
     ctx.fillText(data.label + "　" + data.exam, 60, 150);
     ctx.fillStyle = "#6b7280";
-    ctx.font = "500 24px 'Noto Sans JP', sans-serif";
+    ctx.font = "500 24px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif";
     ctx.fillText(data.date + " 実施　自己採点", 60, 188);
 
     // 得点（大）
     ctx.fillStyle = "#111827";
-    ctx.font = "800 120px 'Noto Sans JP', sans-serif";
+    ctx.font = "800 120px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif";
     var scoreText = String(r.score);
     ctx.fillText(scoreText, 60, 330);
     var sw = ctx.measureText(scoreText).width;
     ctx.fillStyle = "#6b7280";
-    ctx.font = "700 40px 'Noto Sans JP', sans-serif";
+    ctx.font = "700 40px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif";
     ctx.fillText("/ " + r.total + "点", 60 + sw + 20, 330);
-    ctx.font = "500 26px 'Noto Sans JP', sans-serif";
+    ctx.font = "500 26px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif";
     var sub = "正答 " + r.correct + "/" + r.n + "問";
     if (data.pass != null) sub += "　合格ライン " + data.pass + "点";
     ctx.fillText(sub, 62, 372);
 
     // 判定バッジ（右上）
     var badge = verdictShort(r.res, data.pass);
-    ctx.font = "800 40px 'Noto Sans JP', sans-serif";
+    ctx.font = "800 40px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif";
     var bw = ctx.measureText(badge).width + 56;
     var bh = 76, by = 250, bx = W - 60 - bw;
     ctx.fillStyle = st.bg;
@@ -99,12 +99,12 @@
 
     // 回答一覧の見出し＋凡例
     ctx.fillStyle = "#111827";
-    ctx.font = "700 26px 'Noto Sans JP', sans-serif";
+    ctx.font = "700 26px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif";
     var headTxt = "回答一覧（あなたの解答と正答）";
     ctx.fillText(headTxt, 60, 428);
     var lx = 60 + ctx.measureText(headTxt).width + 28, ly = 410;
     var legend = [["#e7f4ec", "#1f7a4d", "正解"], ["#f7e9e9", "#8a3d3d", "不正解"], ["#eef0f2", "#6b7280", "未回答"]];
-    ctx.font = "500 20px 'Noto Sans JP', sans-serif";
+    ctx.font = "500 20px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif";
     for (var li = 0; li < legend.length; li++) {
       ctx.fillStyle = legend[li][0]; roundRect(ctx, lx, ly, 22, 22, 5); ctx.fill();
       ctx.strokeStyle = legend[li][1]; ctx.lineWidth = 1; roundRect(ctx, lx, ly, 22, 22, 5); ctx.stroke();
@@ -112,7 +112,7 @@
       lx += 30 + ctx.measureText(legend[li][2]).width + 24;
     }
     // 各セルの見方
-    ctx.fillStyle = "#6b7280"; ctx.font = "500 18px 'Noto Sans JP', sans-serif"; ctx.textAlign = "left";
+    ctx.fillStyle = "#6b7280"; ctx.font = "500 18px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif"; ctx.textAlign = "left";
     ctx.fillText("「答」＝あなたの解答　「正」＝正答", 60, 458);
 
     // 回答グリッド（10列×5行）：各問に あなたの解答 と 正答 を併記
@@ -127,25 +127,25 @@
       ctx.fillStyle = bg; roundRect(ctx, x, y, cw, ch, 9); ctx.fill();
       ctx.strokeStyle = bd; ctx.lineWidth = 1; roundRect(ctx, x, y, cw, ch, 9); ctx.stroke();
       // 問番号（左上）
-      ctx.fillStyle = "#6b7280"; ctx.font = "700 15px 'Noto Sans JP', sans-serif"; ctx.textAlign = "left";
+      ctx.fillStyle = "#6b7280"; ctx.font = "700 15px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif"; ctx.textAlign = "left";
       ctx.fillText(String(d.no), x + 9, y + 21);
       // あなたの解答（答 X）
       ctx.textAlign = "right";
-      ctx.fillStyle = "#9ca3af"; ctx.font = "500 14px 'Noto Sans JP', sans-serif";
+      ctx.fillStyle = "#9ca3af"; ctx.font = "500 14px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif";
       ctx.fillText("答", x + cw - 42, y + 25);
       ctx.fillStyle = d.blank ? "#9ca3af" : (d.ok ? "#1f7a4d" : "#8a3d3d");
-      ctx.font = "800 22px 'Noto Sans JP', sans-serif";
+      ctx.font = "800 22px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif";
       ctx.fillText(d.blank ? "—" : String(d.user), x + cw - 12, y + 27);
       // 正答（正 Y）
-      ctx.fillStyle = "#9ca3af"; ctx.font = "500 14px 'Noto Sans JP', sans-serif";
+      ctx.fillStyle = "#9ca3af"; ctx.font = "500 14px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif";
       ctx.fillText("正", x + cw - 42, y + 52);
-      ctx.fillStyle = "#374151"; ctx.font = "800 22px 'Noto Sans JP', sans-serif";
+      ctx.fillStyle = "#374151"; ctx.font = "800 22px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif";
       ctx.fillText(String(d.correct), x + cw - 12, y + 54);
       ctx.textAlign = "left";
     }
 
     ctx.fillStyle = "#9ca3af";
-    ctx.font = "500 22px 'Noto Sans JP', sans-serif"; ctx.textAlign = "left";
+    ctx.font = "500 22px 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif"; ctx.textAlign = "left";
     ctx.fillText("mentalhealth-master.jp", 60, H - 34);
   }
 

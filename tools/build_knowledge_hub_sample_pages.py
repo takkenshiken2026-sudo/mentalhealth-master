@@ -155,7 +155,6 @@ def build_samples_index(base_url: str) -> str:
 <title>{html.escape(title)}</title>
 <meta name="description" content="知識ハブ4種の執筆サンプルページ一覧。用語・比較・早見・誤答の見本HTML。">
 {sample_robots_meta()}
-{HEAD_FONTS}
 <link rel="stylesheet" href="../../site-pages.css?v={TERMS_INDEX_CSS_VER}">
 <link rel="stylesheet" href="../../site-theme.css">
 <script>document.documentElement.classList.add("js");</script>

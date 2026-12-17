@@ -533,7 +533,6 @@ def build_round_page(round_row: dict[str, str], answers: list[dict]) -> str:
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
-{seo_editorial_head_fonts()}
 {seo_editorial_stylesheet_links(rel_path, site_pages_ver=SOKUHOU_CSS_VER)}
 <script type="application/ld+json">
 {json.dumps(json_ld, ensure_ascii=False, indent=2)}
@@ -638,7 +637,6 @@ def build_hub_page(rounds: list[dict[str, str]]) -> str:
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(canonical)}">
 <meta name="twitter:card" content="summary_large_image">
-{seo_editorial_head_fonts()}
 {seo_editorial_stylesheet_links(rel_path, site_pages_ver=SOKUHOU_CSS_VER)}
 <script type="application/ld+json">
 {json.dumps(json_ld, ensure_ascii=False, indent=2)}

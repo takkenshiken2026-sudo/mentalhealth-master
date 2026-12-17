@@ -44,7 +44,7 @@
 | `--seo-accent` | 見出し左ライン・番号・引用・強調 | `#2563a8` |
 | `--seo-accent-soft` | 引用ブロック背景 | `#eef4fb` |
 | リンク（`a`） | 本文と同色（色付けなし） | `#2a2a2a` + 下線 |
-| `--seo-font-body` | 本文フォント | Noto Sans JP |
+| `--seo-font-body` | 本文フォント | `var(--font)`（端末標準の書体） |
 | `--seo-panel-bg` | 目次・関連記事背景 | `#f7f8f9`（グレー系） |
 | `--seo-callout-bg` | 信頼性・行動ボックス | `#f4f4f5`（グレー） |
 | `--seo-callout-side` | 左ライン | `var(--accent)`（サイト黒系） |
@@ -52,10 +52,10 @@
 見出しだけ明朝にしたい例:
 
 ```css
---seo-font-heading: "Noto Serif JP", "Yu Mincho", serif;
+--seo-font-heading: "Hiragino Mincho ProN", "Yu Mincho", serif;
 ```
 
-Google Fonts 追加は `tools/seo_editorial_chrome.py` の `seo_editorial_head_fonts()` を編集します。
+Webフォント（Google Fonts）は表示速度のため読み込みません。日本語のWebフォントは太さ1種類あたり数百KBになり、全ページの表示を遅くするためです。
 
 ---
 

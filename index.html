@@ -123,12 +123,7 @@
 }
 </script>
 <!--/INDEX_SEO_HEAD--><meta name="format-detection" content="telephone=no">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 字体は表示を止めずに読み込む（読み込み前は端末の字体で表示）。JetBrains Mono は未使用のため外した -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root {
   --bg:    #ffffff;
@@ -156,8 +151,8 @@
   --grn-b: rgba(26,122,64,0.14);
   --amber: #444444;
   --amb-s: #f0f0f2;
-  --font:  'Noto Sans JP', sans-serif;
-  --mono:  'Noto Sans JP', sans-serif;
+  --font:  'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif;
+  --mono:  'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif;
   --fs-title: 24px;
   --fs-body: 16px;
   --fs-sub: 14px;
@@ -5642,12 +5637,12 @@ function drawBadgeShareCard(badge){
 
   ctx.textAlign='center';
   ctx.fillStyle='#555555';
-  ctx.font='700 28px "Noto Sans JP", sans-serif';
+  ctx.font='700 28px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   ctx.fillText(SITE_CONFIG.brandName || 'メンタルヘルス二種マスター', W/2, 128);
-  ctx.font='600 17px "Noto Sans JP", sans-serif';
+  ctx.font='600 17px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   ctx.fillText('メンタルヘルス・マネジメント検定II種', W/2, 154);
   ctx.fillStyle=accent;
-  ctx.font='700 34px "Noto Sans JP", sans-serif';
+  ctx.font='700 34px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   ctx.fillText('学習バッジ獲得', W/2, 198);
 
   ctx.fillStyle=accent;
@@ -5657,10 +5652,10 @@ function drawBadgeShareCard(badge){
   drawCanvasBadgeIcon(ctx, badge.icon, W/2-45, 255, 90, '#ffffff');
 
   ctx.fillStyle='#111111';
-  ctx.font='800 58px "Noto Sans JP", sans-serif';
+  ctx.font='800 58px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   ctx.fillText(badge.name, W/2, 450);
   ctx.fillStyle='#555555';
-  ctx.font='500 30px "Noto Sans JP", sans-serif';
+  ctx.font='500 30px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   drawWrappedCanvasText(ctx, badge.desc, W/2, 498, 860, 42, 2);
 
   const u=getUserData()||{};
@@ -5670,7 +5665,7 @@ function drawBadgeShareCard(badge){
   ctxRoundRectPath(ctx,W/2-238,570,476,52,26);
   ctx.fill();
   ctx.fillStyle='#333333';
-  ctx.font='700 24px "Noto Sans JP", sans-serif';
+  ctx.font='700 24px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   ctx.fillText(`累計${total}問解答 ・ Lv${getLevel(total).lv}`, W/2, 604);
   return canvas;
 }
@@ -5705,31 +5700,31 @@ function drawLevelUpShareCard(lu){
   ctx.stroke();
   ctx.textAlign='center';
   ctx.fillStyle='#555555';
-  ctx.font='700 28px "Noto Sans JP", sans-serif';
+  ctx.font='700 28px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   ctx.fillText(SITE_CONFIG.brandName || 'メンタルヘルス二種マスター', W/2, 124);
-  ctx.font='600 17px "Noto Sans JP", sans-serif';
+  ctx.font='600 17px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   ctx.fillText('メンタルヘルス・マネジメント検定II種', W/2, 150);
   ctx.fillStyle=accent;
-  ctx.font='700 38px "Noto Sans JP", sans-serif';
+  ctx.font='700 38px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   ctx.fillText('レベルアップ', W/2, 196);
   ctx.fillStyle='#111111';
-  ctx.font='700 48px "Noto Sans JP", sans-serif';
+  ctx.font='700 48px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   ctx.fillText(`Lv${lu.prevLv}  →  Lv${lu.newLv}`, W/2, 282);
   ctx.fillStyle='#555555';
-  ctx.font='600 26px "Noto Sans JP", sans-serif';
+  ctx.font='600 26px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   drawWrappedCanvasText(ctx, `「${lu.prevLabel}」から「${lu.newLabel}」へ`, W/2, 326, 900, 32, 2);
   ctx.fillStyle=accent;
-  ctx.font='800 56px "Noto Sans JP", sans-serif';
+  ctx.font='800 56px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   ctx.fillText(`Lv${lu.newLv}`, W/2, 412);
   ctx.fillStyle='#444444';
-  ctx.font='600 28px "Noto Sans JP", sans-serif';
+  ctx.font='600 28px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   drawWrappedCanvasText(ctx, lu.newLabel, W/2, 462, 920, 34, 2);
   ctx.fillStyle=soft;
   ctx.beginPath();
   ctxRoundRectPath(ctx,W/2-280,542,560,52,26);
   ctx.fill();
   ctx.fillStyle='#333333';
-  ctx.font='700 24px "Noto Sans JP", sans-serif';
+  ctx.font='700 24px "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif';
   ctx.fillText(`累計 ${lu.totalAnswered} 問解答`, W/2, 576);
   return canvas;
 }
