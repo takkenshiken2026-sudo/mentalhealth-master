@@ -46,6 +46,8 @@ from tools.seo_editorial_chrome import (  # noqa: E402
     seo_editorial_stylesheet_links,
 )
 from tools.site_config import brand_name, exam_name, organization_ld, public_url, publisher_ref  # noqa: E402
+from tools.page_dates import PLACEHOLDER_MODIFIED, PLACEHOLDER_PUBLISHED  # noqa: E402
+from tools.page_dates import shared as page_dates  # noqa: E402
 
 PAGE_SLUG = "kaitou-sokuhou"
 OUTPUT_DIR = ROOT / PAGE_SLUG
@@ -429,7 +431,9 @@ def build_round_page(round_row: dict[str, str], answers: list[dict]) -> str:
     exam_date_jp = _jp_date(round_row.get("exam_date_iso", ""))
     rel_path = Path(PAGE_SLUG) / round_id / "index.html"
     canonical = public_url(f"{PAGE_SLUG}/{round_id}/")
-    today = date.today().isoformat()
+    # 更新日・公開日は main() で「中身が変わった日」に差し替える（tools/page_dates.py）。
+    # 以前は毎回「本日」にしていたため、内容が同じでもビルドのたびに更新日が変わっていた。
+    today = PLACEHOLDER_MODIFIED
 
     page_title = f"{exam_label}{exam_name()} 解答速報・自己採点｜{exam_date_jp}"
     desc = (
@@ -460,8 +464,12 @@ def build_round_page(round_row: dict[str, str], answers: list[dict]) -> str:
         body_parts.append(related)
 
     exam_date_iso = _norm(round_row.get("exam_date_iso"))
-    # 公開日は未来日にしない（試験が未実施なら「本日」を公開日とする）。更新日は常に本日＝鮮度シグナル。
-    date_published = exam_date_iso if (exam_date_iso and exam_date_iso <= today) else today
+    # 公開日は未来日にしない（試験が未実施なら、このページを最初に公開した日）。
+    date_published = (
+        exam_date_iso
+        if (exam_date_iso and exam_date_iso <= date.today().isoformat())
+        else PLACEHOLDER_PUBLISHED
+    )
     graph: list[dict] = [
         organization_ld(),
         {
@@ -564,7 +572,7 @@ def build_round_page(round_row: dict[str, str], answers: list[dict]) -> str:
 def build_hub_page(rounds: list[dict[str, str]]) -> str:
     rel_path = Path(PAGE_SLUG) / "index.html"
     canonical = public_url(f"{PAGE_SLUG}/")
-    today = date.today().isoformat()
+    today = PLACEHOLDER_MODIFIED  # main() で中身が変わった日に差し替える
     page_title = f"{exam_name()} 解答速報・自己採点｜回次一覧"
     desc = (
         f"{exam_name()}の解答速報・自己採点。各回について参考解答と、問題ごとに"
@@ -676,8 +684,16 @@ def main() -> int:
     for row in answers_rows:
         answers_by_round.setdefault(_norm(row.get("round")), []).append(row)
 
+    dates = page_dates()
+
+    def with_dates(rel: str, page: str) -> str:
+        modified, published = dates.dates_for(rel, page)
+        return page.replace(PLACEHOLDER_MODIFIED, modified).replace(PLACEHOLDER_PUBLISHED, published)
+
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUTPUT_DIR / "index.html").write_text(build_hub_page(rounds), encoding="utf-8")
+    (OUTPUT_DIR / "index.html").write_text(
+        with_dates(f"{PAGE_SLUG}/index.html", build_hub_page(rounds)), encoding="utf-8"
+    )
     print(f"Wrote {PAGE_SLUG}/index.html")
     for r in rounds:
         rid = _norm(r.get("round"))
@@ -686,9 +702,10 @@ def main() -> int:
         rdir = OUTPUT_DIR / rid
         rdir.mkdir(parents=True, exist_ok=True)
         answers = _answers_for(answers_by_round.get(rid, []))
-        page = build_round_page(r, answers)
+        page = with_dates(f"{PAGE_SLUG}/{rid}/index.html", build_round_page(r, answers))
         (rdir / "index.html").write_text(page, encoding="utf-8")
         print(f"Wrote {PAGE_SLUG}/{rid}/index.html（参考解答 {len(answers)} 問）")
+    dates.save()
     return 0
 
 

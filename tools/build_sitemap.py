@@ -19,7 +19,8 @@ from tools.seo_utils import (  # noqa: E402
     sitemap_loc_rel,
 )
 from tools.site_config import clean_origin  # noqa: E402
-from tools.sitemap_utils import SitemapEntry, iso_date, iso_from_mtime, write_sitemap  # noqa: E402
+from tools.page_dates import shared as page_dates  # noqa: E402
+from tools.sitemap_utils import SitemapEntry, iso_date, write_sitemap  # noqa: E402
 
 GUIDE_CSV = ROOT / "data" / "guide_articles.csv"
 GLOSSARY_CSV = ROOT / "data" / "glossary_terms.csv"
@@ -150,7 +151,8 @@ def add_file(
     path = ROOT / rel
     if not path.is_file():
         return
-    mod = csv_dates.get(rel) or lastmod or iso_from_mtime(path)
+    # 作成日時（ビルドのたびに本日になる）ではなく、中身が変わった日を使う（tools/page_dates.py）
+    mod = csv_dates.get(rel) or lastmod or page_dates().modified_for_file(rel, path)
     loc_rel = sitemap_loc_rel(rel)
     entries.append(SitemapEntry(loc=f"{base}/{loc_rel}", lastmod=mod))
 
@@ -160,7 +162,7 @@ def add_home(entries: list[SitemapEntry], base: str) -> None:
     path = ROOT / "index.html"
     if not path.is_file() or not should_include_rel("index.html"):
         return
-    entries.append(SitemapEntry(loc=f"{base}/", lastmod=iso_from_mtime(path)))
+    entries.append(SitemapEntry(loc=f"{base}/", lastmod=page_dates().modified_for_file("index.html", path)))
 
 
 def _nav_has(key: str) -> bool:
@@ -248,6 +250,7 @@ def main() -> int:
     entries = collect_entries(base)
     out = ROOT / "sitemap.xml"
     write_sitemap(entries, out)
+    page_dates().save()
     with_lastmod = sum(1 for e in entries if e.lastmod)
     print(f"Wrote {out} ({len(entries)} URLs, {with_lastmod} with lastmod)")
     return 0
