@@ -939,7 +939,7 @@ def build_practice_index_table_row(page: dict) -> str:
         f' data-category="{html.escape(page["category"], quote=True)}">'
         f'<td class="q-year-table-no" data-label="問"><a href="{href}">{html.escape(label)}</a></td>'
         f'<td class="q-year-table-cat" data-label="分野">{html.escape(page["category"])}</td>'
-        f'<td class="q-year-table-desc" data-label="問題文">{preview_cell}</td>'
+        f'<td class="q-year-table-desc" data-label="問題文"><span class="q-year-table-desc-text">{preview_cell}</span></td>'
         "</tr>"
     )
 
@@ -961,7 +961,7 @@ def build_ichimon_index_table_row(page: dict) -> str:
         f' data-category="{html.escape(page["category"], quote=True)}">'
         f'<td class="q-year-table-no" data-label="ID"><a href="{href}">{label}</a></td>'
         f'<td class="q-year-table-cat" data-label="分野">{html.escape(page["category"])}</td>'
-        f'<td class="q-year-table-desc" data-label="問題文">{preview_cell}</td>'
+        f'<td class="q-year-table-desc" data-label="問題文"><span class="q-year-table-desc-text">{preview_cell}</span></td>'
         "</tr>"
     )
 

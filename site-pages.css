@@ -5920,12 +5920,16 @@ html:not(.js) .terms-idx-seo-fallback .terms-idx-seo-list a {
   }
   .q-index-page .q-year-table-desc {
     min-width: 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
     line-height: 1.4;
     word-break: break-word;
+  }
+  /* 2行で省略。td 自体に掛けるとセルの余白部分に3行目がはみ出すため、中の span に掛ける */
+  .q-index-page .q-year-table-desc-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .terms-idx-table-wrap,
   .terms-index-panel .terms-idx-table-wrap {
