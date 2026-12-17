@@ -1049,6 +1049,15 @@ def build_q_index(pages: list[dict], base_url: str) -> str:
             f'合格点（{_mt["passScore"]}点）に届くか測る →</a></p>'
         )
 
+    # 次回試験までの残り日数（tools/exam_countdown.py）。スマホでは見出しと導入文が隠れるため、
+    # 問題タイプの切替の直下に置く。examCountdown の無い種では出さない。
+    if pages:
+        from tools.exam_countdown import countdown_html, schedule_article_rel
+
+        _sched = schedule_article_rel()
+        _cd = countdown_html(rel_href(rel_path, _sched) if _sched else None, margin="4px 12px 8px")
+        print_link_html = _cd + print_link_html
+
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
