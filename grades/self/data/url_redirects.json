@@ -1,0 +1,7 @@
+{
+  "_comment": "III種で廃止した URL（記事以外）の転送先。tools/build_url_redirects.py が noindex の転送スタブを置く。GSC で検索実績が確認された URL（2026-12-15 エクスポート）。",
+  "redirects": {
+    "q/ichimon/index.html": "",
+    "terms/index.html": "articles/index.html"
+  }
+}
