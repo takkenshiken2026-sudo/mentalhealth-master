@@ -397,6 +397,7 @@ def build_practice_question_html(
     related_html = build_practice_related_html(
         page, rel_path, all_pages, guides
     )
+    from tools.q_answer_interact import ANSWER_SCRIPT_HTML, marubatsu_mount_html, opts_answer_attr
     from tools.q_nav_cta import sequence_nav_html, solve_cta_html
 
     solve_cta = solve_cta_html(rel_path, "practice", page, rel_href)
@@ -470,7 +471,7 @@ def build_practice_question_html(
   </section>
   <section class="q-block" aria-labelledby="q-opts-h">
     <h2 id="q-opts-h" class="q-h2">選択肢</h2>
-    <ol class="q-opts">{opts_html}</ol>
+    <ol class="q-opts"{opts_answer_attr(page.get("correct"))}>{opts_html}</ol>
   </section>
   <details class="q-block q-answer-acc">
     <summary class="q-answer-acc-summary">正答・解説を表示</summary>
@@ -485,6 +486,7 @@ def build_practice_question_html(
       </section>
     </div>
   </details>
+  {ANSWER_SCRIPT_HTML}
   {solve_cta}
   {seq_nav}
   {similar_html}
@@ -546,6 +548,7 @@ def build_ichimon_question_html(
     related_html = build_ichimon_related_html(
         page, rel_path, all_pages, guides
     )
+    from tools.q_answer_interact import ANSWER_SCRIPT_HTML, marubatsu_mount_html, opts_answer_attr
     from tools.q_nav_cta import sequence_nav_html, solve_cta_html
 
     solve_cta = solve_cta_html(rel_path, "ichimon", page, rel_href)
@@ -618,6 +621,7 @@ def build_ichimon_question_html(
   <section class="q-block" aria-labelledby="q-stem-h">
     <h2 id="q-stem-h" class="q-h2">問題</h2>
     <div class="q-stem q-stem-ichimon">{page["statement_html"]}</div>
+    {marubatsu_mount_html(ans)}
   </section>
   <details class="q-block q-answer-acc">
     <summary class="q-answer-acc-summary">正答・解説を表示</summary>
@@ -632,6 +636,7 @@ def build_ichimon_question_html(
       </section>
     </div>
   </details>
+  {ANSWER_SCRIPT_HTML}
   {solve_cta}
   {seq_nav}
   {similar_html}
