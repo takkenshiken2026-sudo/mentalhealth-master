@@ -1702,3 +1702,72 @@ body.seo-editorial-preview-page .seo-editorial.seo-article-card .related-box-tit
 .seo-toc li:has(> a[href="#official-info-title"]) {
   display: none;
 }
+
+/* 目次の開閉（tools/build_article_pages.py の toc_html。スマホは閉じた状態で始まる） */
+.seo-toc-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.seo-toc-summary::-webkit-details-marker { display: none; }
+.seo-toc-summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  color: var(--seo-text-body, #555);
+  transition: transform .15s;
+}
+.seo-toc-acc[open] > .seo-toc-summary::after { transform: rotate(-135deg) translate(-2px, 0); }
+.seo-editorial .seo-toc .seo-toc-summary h2 { margin: 0; flex: 1; }
+.seo-toc-acc[open] > .seo-toc-summary { margin-bottom: 12px; }
+.seo-toc-count {
+  flex: none;
+  font-size: 0.8125rem;
+  color: var(--seo-text-body, #555);
+}
+@media (max-width: 760px) {
+  .seo-editorial .seo-toc { padding: 14px 16px; margin: 16px 0; }
+}
+
+/* 信頼性の枠の開閉（tools/build_article_pages.py の quality_panel_html。スマホは閉じた状態で始まる） */
+.seo-quality-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  position: relative;
+  padding-right: 24px;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.seo-quality-summary::-webkit-details-marker { display: none; }
+.seo-quality-summary::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-70%) rotate(45deg);
+  color: var(--seo-text-body, #555);
+  transition: transform .15s;
+}
+.seo-quality-acc[open] > .seo-quality-summary::after { transform: translateY(-30%) rotate(-135deg); }
+.seo-editorial .seo-quality-panel .seo-quality-summary h2 { margin: 0; }
+.seo-quality-acc[open] > .seo-quality-summary { margin-bottom: 12px; }
+.seo-quality-brief {
+  font-size: 0.8125rem;
+  color: var(--seo-text-body, #555);
+}

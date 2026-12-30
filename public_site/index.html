@@ -1434,6 +1434,9 @@ body.is-solving .site-footer{display:none!important}
 .answer-feedback.wrong{color:var(--red);background:var(--red-s);border:1.5px solid var(--red-b)}
 /* Score badges row */
 .score-badges-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ichi-score-badges-earned{margin-top:12px}
+.ichi-score-badges-earned .section-label{justify-content:center}
+.ichi-score-badges-earned .score-badges-row{justify-content:center}
 .score-earned-badge{--badge-accent:#2f6f5e;--badge-soft:#edf8f3;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;background:var(--badge-soft);border:1px solid color-mix(in srgb,var(--badge-accent) 42%,#fff);font-size:var(--fs-sub);font-weight:600;color:var(--text);animation:soft-enter .22s ease both}
 .score-earned-badge:nth-child(4n+1){--badge-accent:#2f6f5e;--badge-soft:#edf8f3}
 .score-earned-badge:nth-child(4n+2){--badge-accent:#d06a2f;--badge-soft:#fff3ea}
@@ -1941,6 +1944,7 @@ body.is-solving .site-footer{display:none!important}
           <span>正答率<strong id="ichi-score-pct">—</strong></span>
         </div>
         <div class="ichi-score-label" id="ichi-score-label"></div>
+        <div id="ichi-score-badges-earned" class="ichi-score-badges-earned"></div>
         <div class="ichi-score-btns">
           <button class="btn-primary" onclick="continueIchiSession()" style="font-size:15px;padding:13px">続けて解く</button>
           <button type="button" class="btn-ghost" id="btn-retry-wrong-ichi" onclick="retryWrongIchi()" style="display:none;font-size:15px;padding:13px">間違えた0問を復習</button>
@@ -2251,8 +2255,6 @@ function getLevelNext(totalAnswered){
 
 // --- Badge definitions ---
 const BADGE_DEFS = [
-  {id:'first_answer',   icon:'play',     name:'はじめの一問',      desc:'初めて1問解答'},
-  {id:'first_correct',  icon:'check',    name:'初正解',            desc:'初めて正解'},
   {id:'total10',        icon:'stack',    name:'10問達成',          desc:'累計10問解答'},
   {id:'total50',        icon:'stack',    name:'50問達成',          desc:'累計50問解答'},
   {id:'total100',       icon:'stack',    name:'100問達成',         desc:'累計100問解答'},
@@ -2261,22 +2263,41 @@ const BADGE_DEFS = [
   {id:'total500',       icon:'stack',    name:'500問達成',         desc:'累計500問解答'},
   {id:'total750',       icon:'stack',    name:'750問達成',         desc:'累計750問解答'},
   {id:'total1000',      icon:'stack',    name:'1000問達成',        desc:'累計1000問解答'},
-  {id:'streak3',        icon:'zap',      name:'3連続正解',         desc:'3問連続正解'},
-  {id:'streak5',        icon:'zap',      name:'5連続正解',         desc:'5問連続正解'},
   {id:'streak10',       icon:'zap',      name:'10連続正解',        desc:'10問連続正解'},
   {id:'streak20',       icon:'zap',      name:'20連続正解',        desc:'20問連続正解'},
-  {id:'perfect_session',icon:'award',    name:'好調セッション',    desc:'3問以上のセットで正答率80%以上'},
   {id:'perfect10_session',icon:'award',  name:'10問チャレンジ',    desc:'10問以上のセットで正答率90%以上'},
   {id:'day3',           icon:'calendar', name:'3日連続学習',       desc:'3日間連続で学習'},
   {id:'day7',           icon:'calendar', name:'7日連続学習',       desc:'7日間連続で学習'},
   {id:'day14',          icon:'calendar', name:'14日連続学習',      desc:'14日間連続で学習'},
   {id:'day30',          icon:'calendar', name:'30日連続学習',      desc:'30日間連続で学習'},
-  {id:'review_action',  icon:'review',   name:'復習を解く',        desc:'復習ページから問題に再挑戦'},
-  {id:'bookmark_action',icon:'bookmark', name:'ブックマークを押す',desc:'気になる問題をブックマーク'},
-  {id:'timer_action',   icon:'timer',    name:'タイマーを使う',    desc:'集中タイマーを開いて学習準備'},
   {id:'all_fields',     icon:'grid',     name:'全分野タッチ',      desc:'全分野で1問以上正解'},
   ...FIELDS.map(f => ({id:`field_master_${f.id}`, icon:'book', name:`${f.name} 得意`, desc:`${f.name}10問以上・正答率70%以上`, field:f.id})),
 ];
+
+// 全画面で知らせる大きな節目（2026-12-30）。それ以外のバッジは結果画面の「バッジ獲得」の欄に並べるだけ。
+// 解いている最中は全画面を出さず、1セットの結果画面で最大1回だけ出す（レベルアップ＞大きな節目＞今日のミッション達成）。
+const MAJOR_BADGE_IDS=new Set(['total100','total300','total500','total1000','day7','day14','day30','all_fields']);
+function isMajorBadge(id){ return MAJOR_BADGE_IDS.has(id) || String(id).indexOf('field_master_')===0; }
+let _pendingEarnedBadges=[];
+function takePendingEarnedBadges(extra){
+  const ids=[];
+  _pendingEarnedBadges.concat((extra||[]).map(b=>b.id)).forEach(id=>{ if(ids.indexOf(id)<0) ids.push(id); });
+  _pendingEarnedBadges=[];
+  return ids.map(id=>BADGE_DEFS.find(b=>b.id===id)).filter(Boolean);
+}
+function earnedBadgesRowHTML(list){
+  if(!list||!list.length) return '';
+  return '<div class="section-label" style="margin-bottom:8px"><svg class="sec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.3L7 21l5-2.5 5 2.5-1.5-7.7"/></svg>バッジ獲得</div><div class="score-badges-row">'
+    +list.map(b=>`<div class="score-earned-badge"><span class="badge-icon" style="width:24px;height:24px;border-radius:6px">${badgeIconHTML(b.icon)}</span>${b.name}</div>`).join('')+'</div>';
+}
+function openSetEndPopup(levelUp, badges){
+  const missionPending=!!window._missionPopupPending;
+  window._missionPopupPending=false;
+  if(levelUp){ setTimeout(()=>openLevelUpShare(levelUp), 380); return; }
+  const major=(badges||[]).find(b=>isMajorBadge(b.id));
+  if(major){ setTimeout(()=>openBadgeShare(major.id), 450); return; }
+  if(missionPending){ setTimeout(showMissionPopup, 450); }
+}
 
 function badgeIconHTML(icon){
   const paths = {
@@ -4163,6 +4184,10 @@ function showIchiScore() {
     checkMissionAllComplete();
   }
   gotoPage('ichimondou-score');
+  const ichiSetBadges=takePendingEarnedBadges([]);
+  const ichiBadgesEl=document.getElementById('ichi-score-badges-earned');
+  if(ichiBadgesEl) ichiBadgesEl.innerHTML=earnedBadgesRowHTML(ichiSetBadges);
+  openSetEndPopup(null, ichiSetBadges);
   document.getElementById('ichi-score-num').textContent = s;
   const denom = document.getElementById('ichi-score-denom');
   if (denom) denom.textContent = '/ ' + att + '問中';
@@ -5127,7 +5152,9 @@ function checkMissionAllComplete(){
   if(allDone){
     renderDailyStatus();
     if(!_missionWasAllDone){
-      showMissionPopup();
+      const solving=['page-quiz','page-ichimondou'].some(pid=>document.getElementById(pid)?.classList.contains('active'));
+      if(solving) window._missionPopupPending=true;
+      else showMissionPopup();
       _missionWasAllDone = true;
     }
   }
@@ -5300,9 +5327,9 @@ function anyBadgeBlockingOverlayOpen(){
   return false;
 }
 function enqueueBadgeEarnPopups(newBadges){
+  // 解いている最中は全画面を出さない。結果画面（showScore・showIchiScore）でまとめて見せる
   if (!newBadges || !newBadges.length) return;
-  newBadges.forEach(function (b) { _badgeEarnQueue.push(b.id); });
-  setTimeout(tryOpenNextBadgeEarnPopup, 80);
+  newBadges.forEach(function (b) { if (_pendingEarnedBadges.indexOf(b.id) < 0) _pendingEarnedBadges.push(b.id); });
 }
 function tryOpenNextBadgeEarnPopup(){
   const badgeOv = document.getElementById('badge-share-overlay');
@@ -6043,7 +6070,11 @@ function getSessionFeedback(pct, total, res, u){
   const prevLv = getLevel(prevTotal);
   let lvUpNote = '';
   let levelUp = null;
-  if(lv.lv > prevLv.lv){
+  // 一度知らせたレベルは再び知らせない。解答済みの問題を含むセットで prevTotal が実際より小さく出て、
+  // 同じ「Lv1→Lv2」が繰り返し出ていたため（2026-12-30）
+  const announcedLv = Math.max(prevLv.lv, Number(u && u.levelAnnounced) || 0);
+  if(u && lv.lv > (Number(u.levelAnnounced) || 0)){ u.levelAnnounced = lv.lv; saveUser(u); }
+  if(lv.lv > announcedLv){
     lvUpNote = `Lv${prevLv.lv} → Lv${lv.lv}「${lv.label}」にレベルアップ！`;
     levelUp = {
       prevLv: prevLv.lv,
@@ -6084,14 +6115,12 @@ function showScore(){
   // session-end badge check
   const sessionNewBadges=checkAndAwardBadges({correct,sessionResults:res,u});
   if(sessionNewBadges.length) saveUser(u);
-  if(sessionNewBadges.length){
-    sessionNewBadges.forEach(function(b){ _badgeEarnQueue.push(b.id); });
-  }
+  const setBadges=takePendingEarnedBadges(sessionNewBadges);
   // 復習からの場合はスコア画面をスキップして復習リストに戻る
   if(quizState.fromReview){
     quizState.fromReview=false;
     gotoPage('review');
-    if(sessionNewBadges.length) setTimeout(tryOpenNextBadgeEarnPopup, 400);
+    openSetEndPopup(null, setBadges);
     return;
   }
   gotoPage('score');
@@ -6127,10 +6156,7 @@ function showScore(){
   }
   // Show newly earned badges
   const earnedEl=document.getElementById('score-badges-earned');
-  if(earnedEl&&sessionNewBadges.length){
-    earnedEl.innerHTML='<div class="section-label" style="margin-bottom:8px"><svg class="sec-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.3L7 21l5-2.5 5 2.5-1.5-7.7"/></svg>バッジ獲得</div><div class="score-badges-row">'
-      +sessionNewBadges.map(b=>`<div class="score-earned-badge"><span class="badge-icon" style="width:24px;height:24px;border-radius:6px">${badgeIconHTML(b.icon)}</span>${b.name}</div>`).join('')+'</div>';
-  }else if(earnedEl){ earnedEl.innerHTML=''; }
+  if(earnedEl) earnedEl.innerHTML=earnedBadgesRowHTML(setBadges);
   const scoreAccordion=document.getElementById('score-q-accordion');
   if(scoreAccordion) scoreAccordion.open=false;
   const scoreAccordionMeta=document.getElementById('score-q-accordion-meta');
@@ -6141,11 +6167,7 @@ function showScore(){
       <div class="score-q-text">${r.q.text.slice(0,40)}…</div>
       <div class="score-q-time">${r.time.toFixed(1)}s</div>
     </div>`).join('');
-  if(fb.levelUp){
-    setTimeout(()=>openLevelUpShare(fb.levelUp), 380);
-  } else if(sessionNewBadges.length){
-    setTimeout(tryOpenNextBadgeEarnPopup, 450);
-  }
+  openSetEndPopup(fb.levelUp, setBadges);
 }
 
 // ===== REVIEW（自動おすすめ） =====

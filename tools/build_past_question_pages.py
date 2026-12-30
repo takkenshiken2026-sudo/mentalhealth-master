@@ -905,6 +905,13 @@ def build_q_index(pages: list[dict], base_url: str) -> str:
     search_placeholder = index_search_placeholder("past")
     study_modes_note = study_modes_note_html()
     index_picks_html = build_guide_index_picks_html(rel_path)
+    # 最初の画面に問題を出すため、有料教材の枠は一覧の下に置き、上には1行の案内だけを出す（2026-12-30）
+    index_picks_line_html = (
+        '<p class="q-index-paid-line"><span class="q-index-paid-tag">有料</span>'
+        '<a href="#article-index-picks-heading">本番想定の予想模試・分野別問題集の案内は一覧の下にあります ↓</a></p>'
+        if index_picks_html
+        else ""
+    )
 
     q_index_jsonld = hub_collection_jsonld(
         canonical=public_url(base_url, "q/index.html"),
@@ -1001,10 +1008,10 @@ def build_q_index(pages: list[dict], base_url: str) -> str:
   {q_index_breadcrumb}
   <h1>{html.escape(index_h1_text)}</h1>
   <p class="site-page-lead">{html.escape(page_lead)}</p>
-  {index_picks_html}
   {study_modes_note}
   {q_hub_links_html(rel_path, current="past")}
   {print_link_html}
+  {index_picks_line_html}
   <section class="past-index-panel" aria-labelledby="past-index-heading">
     <div class="past-index-head">
       <div>
@@ -1050,6 +1057,7 @@ def build_q_index(pages: list[dict], base_url: str) -> str:
       </div>
     </div>
   </section>
+  {index_picks_html}
   {exam_info_links_html}
   {about_html}
 </main>

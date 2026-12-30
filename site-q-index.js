@@ -6,6 +6,7 @@
   'use strict';
 
   const PAGE_SIZE = 50;
+  const ROW_LIMIT = 10;
   const DEBOUNCE_MS = 150;
 
   const DEFAULT_CONFIG = {
@@ -460,7 +461,10 @@
         const ok = ids.has(id);
         row.classList.toggle('hide', !ok);
         if (ok) shown++;
+        // 分野ごとに最初の ROW_LIMIT 問だけ見せ、残りは「残り◯問を表示」で開く（リンクは HTML に残る）
+        row.classList.toggle('is-over-limit', ok && block.dataset.showAll !== '1' && shown > ROW_LIMIT);
       });
+      syncMoreButton(block, shown);
       block.classList.toggle('hide', shown === 0);
       const countEl = $('.q-index-year-count', block);
       if (countEl) {
@@ -493,6 +497,29 @@
       else delete cell.dataset.hl;
     });
     bindRows(yearView);
+  }
+
+  function syncMoreButton(block, shown) {
+    const wrap = $('.q-year-table-wrap', block);
+    if (!wrap) return;
+    let btn = $('.q-index-more', wrap);
+    const rest = shown - ROW_LIMIT;
+    if (block.dataset.showAll === '1' || rest <= 0) {
+      if (btn) btn.hidden = true;
+      return;
+    }
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'q-index-more';
+      btn.addEventListener('click', () => {
+        block.dataset.showAll = '1';
+        apply(false);
+      });
+      wrap.appendChild(btn);
+    }
+    btn.hidden = false;
+    btn.textContent = `残り${rest}問を表示`;
   }
 
   let catBuilt = false;
