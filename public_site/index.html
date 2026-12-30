@@ -2203,9 +2203,38 @@ function applyCsvImportedQuestions() {
   });
   YEARS = Array.from(yset).sort(function (a, b) { return b - a; });
 }
+// 問題データが届く前でも参照で止まらないよう、空の配列で用意しておく（届いたら applyCsvImportedQuestions が差し替える）
+var QUESTIONS = [], BASE_QUESTIONS = [], YEARS = [];
 </script>
-<script defer src="exam-site-data-practice.js"></script>
-<script defer src="exam-site-data-past.js"></script>
+<!-- 過去問・実践演習のデータ（展開後で計約1MB）は、トップの表示と起動を待たせないよう後から読み込む（2026-12-30）。
+     以前は defer で読み込んでおり、読み終わるまでアプリが起動しなかった。
+     届いたら whenQuestionData に登録した処理（画面の再描画など）が動く。解き始める操作は届くまで待つ（_withQuestionData） -->
+<link rel="preload" href="exam-site-data-practice.js" as="script">
+<link rel="preload" href="exam-site-data-past.js" as="script">
+<script>
+(function(){
+  var files = ['exam-site-data-practice.js', 'exam-site-data-past.js'];
+  var left = files.length, cbs = [];
+  window.questionDataReady = function(){ return left === 0; };
+  window.whenQuestionData = function(fn){
+    if (left === 0) { try { fn(); } catch (e) { console.error(e); } }
+    else cbs.push(fn);
+  };
+  function done(e){
+    if (e && e.type === 'error') window.__questionDataLoadFailed = true;
+    if (--left > 0) return;
+    var list = cbs; cbs = [];
+    list.forEach(function(fn){ try { fn(); } catch (err) { console.error(err); } });
+  }
+  files.forEach(function(f){
+    var s = document.createElement('script');
+    s.src = f;
+    s.async = false; // 実践演習 → 過去問の順に実行する（過去問の末尾で applyCsvImportedQuestions が呼ばれる）
+    s.onload = done; s.onerror = done;
+    document.head.appendChild(s);
+  });
+})();
+</script>
 <!-- 一問一答のデータ（展開後約800KB、3本で最大）は起動を待たせないよう後から読み込む（ensureIchimondouData） -->
 <script>
 (function(){
@@ -3845,6 +3874,19 @@ function selIchiCount(n) {
   });
 }
 
+// 過去問・実践演習のデータが届くまで、解き始める操作を待たせる（届いたら同じ操作をやり直す）
+function _withQuestionData(fn, args, btn) {
+  if (typeof window.questionDataReady !== 'function' || window.questionDataReady()) return false;
+  if (btn && btn.disabled) return true; // 読み込み待ちの二重押し
+  const html = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.textContent = '問題を読み込み中…'; }
+  window.whenQuestionData(function(){
+    if (btn) { btn.disabled = false; btn.innerHTML = html; }
+    fn.apply(null, args || []);
+  });
+  return true;
+}
+
 function _withIchimondouData(fn, btn) {
   if (typeof window.ichimondouDataReady !== 'function' || window.ichimondouDataReady()) return false;
   if (window.__ichimondouLoadFailed) return false; // 読み込めなかったら従来どおり過去問から作る
@@ -3859,6 +3901,7 @@ function _withIchimondouData(fn, btn) {
 }
 
 function beginIchimondouSession() {
+  if (_withQuestionData(beginIchimondouSession, [], document.querySelector('button[onclick^="beginIchimondouSession"]'))) return;
   // 一問一答のデータは後から読み込むため、未読込なら読み込みを待ってから始める
   if (_withIchimondouData(beginIchimondouSession, document.querySelector('button[onclick^="beginIchimondouSession"]'))) return;
   const chip = document.querySelector('#ichi-field-chips .chip.on');
@@ -4614,6 +4657,7 @@ function selOrigCount(n){
 }
 
 function beginOrigQuiz(){
+  if (_withQuestionData(beginOrigQuiz, [], document.querySelector('button[onclick^="beginOrigQuiz"]'))) return;
   syncMissionPopupBaseline();
   showNextBtn(false, null);
   const pool=getCsvOrigPracticePool();
@@ -4680,6 +4724,7 @@ function renderScoreGoal(elId){
 }
 
 function beginQuiz(){
+  if (_withQuestionData(beginQuiz, [], document.querySelector('button[onclick^="beginQuiz"]'))) return;
   syncMissionPopupBaseline();
   showNextBtn(false, null);
   const pool=QUESTIONS.filter(q=>quizState.fields.includes(q.field)&&quizState.years.includes(q.year)&&!isCsvPracticePoolQuestion(q));
@@ -6024,6 +6069,7 @@ function buildRichExp(expText, opts, ans){
     </div>`;
 }
 function reviewQ(qid){
+  if (_withQuestionData(reviewQ, [qid], null)) return;
   const q=allPracticeQuestions().find(q=>q.id===qid);
   if(!q) return;
   syncMissionPopupBaseline();
@@ -6447,7 +6493,8 @@ function renderReview(){
 	      ${htmlWrong}
 	    </section>`;
 
-	  renderSrsBanner(document.getElementById('srs-review-wrap'));
+	  // renderSrsBanner は後段の即時関数の中にあり、ここからは呼べない（呼ぶと例外で gotoPage の残り＝GA4 の page_view などが止まっていた）
+	  if(typeof renderSrsBanner==='function') renderSrsBanner(document.getElementById('srs-review-wrap'));
 }
 
 // ===== ANALYTICS =====
@@ -6840,6 +6887,18 @@ function __bootApp(){
     enterApp();
   }
 })();
+// 問題データが届いたら、データを使う表示を描き直す（起動時は空のデータで描いている）
+window.whenQuestionData(function(){
+  try{ buildYearGrid(); }catch(e){ console.error(e); }
+  try{ updateOrigSelSummary(); }catch(e){ console.error(e); }
+  const active=document.querySelector('.page.active');
+  const id=active?active.id.replace('page-',''):'';
+  try{
+    if(id==='quiz-start') renderDailyStatus();
+    else if(id==='review') renderReview();
+    else if(id==='orig') renderOrigPage();
+  }catch(e){ console.error(e); }
+});
 }
 if(document.readyState==='loading'){
   document.addEventListener('DOMContentLoaded', __bootApp, {once:true});
@@ -8497,6 +8556,7 @@ if(document.readyState==='loading'){
     startTimer();
   }
   window.mtStart=function(){
+    if (typeof _withQuestionData==='function' && _withQuestionData(window.mtStart, [], null)) return;
     if(!isUnlocked()){ renderLocked(); return; }
     const qs=pickQuestions();
     if(!qs.length){ alert('出題できる問題がありません。'); return; }
