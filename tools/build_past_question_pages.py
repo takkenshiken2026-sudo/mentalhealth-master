@@ -193,7 +193,7 @@ def page_meta_description(page: dict) -> str:
     )
 
 
-Q_INDEX_CSS_VER = "20261214-related-box"
+Q_INDEX_CSS_VER = "20261231-q-try"
 
 
 
@@ -612,6 +612,7 @@ def build_question_html(
     related_html = build_related_links_html(
         page, row, rel_path, all_pages, guides
     )
+    from tools.q_answer_interact import ANSWER_SCRIPT_HTML, opts_answer_attr
     from tools.q_nav_cta import sequence_nav_html, solve_cta_html
 
     solve_cta = solve_cta_html(rel_path, "past", page, rel_href)
@@ -689,7 +690,7 @@ def build_question_html(
   </section>
   <section class="q-block" aria-labelledby="q-opts-h">
     <h2 id="q-opts-h" class="q-h2">選択肢</h2>
-    <ol class="q-opts">
+    <ol class="q-opts"{opts_answer_attr(None if page["is_invalidated"] else page["correct"])}>
       {opts_html}
     </ol>
   </section>
@@ -706,6 +707,7 @@ def build_question_html(
       </section>
     </div>
   </details>
+  {ANSWER_SCRIPT_HTML}
   {solve_cta}
   {seq_nav}
   {similar_html}
