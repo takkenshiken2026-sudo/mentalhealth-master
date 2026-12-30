@@ -1458,6 +1458,24 @@ body.is-solving .site-footer{display:none!important}
 .session-msg-card{background:var(--bg2);border:1.5px solid var(--border2);border-radius:var(--r2);padding:18px 20px;box-shadow:var(--sh)}
 .session-msg-main{font-size:var(--fs-body);font-weight:700;color:var(--text);line-height:1.4}
 .session-msg-extra{font-size:var(--fs-sub);color:var(--green);font-weight:600;margin-top:8px}
+/* 読みやすさ・押しやすさの下限（2026-12-30）：文字は11px以上、下部のリンクは高さ40px前後 */
+.topnav-logo-sub,.site-shell-header .topnav-logo-sub{font-size:11px;max-width:min(240px,62vw)}
+.score-paid-mock-strip-tag,.score-paid-mock-strip-badge,.q-index-paid-tag{font-size:11px}
+.site-footer-copy{font-size:11px}
+@media (max-width:760px){
+  .topnav-logo{flex-shrink:1;min-width:0}
+  .topnav .topnav-logo-stack{min-width:0;overflow:hidden}
+  .topnav .topnav-logo-text,.topnav .topnav-logo-sub{overflow:hidden;text-overflow:ellipsis}
+}
+/* トップのアプリ画面は右に計時・メニューの2ボタンがあり、試験名の行が11pxでは収まらない。
+   試験名は直下の見出しと aria-label にあるため、狭い画面では2行目を出さない */
+@media (max-width:420px){
+  .topnav .topnav-logo-sub{display:none}
+  .topnav .topnav-logo-text{font-size:14px}
+  .site-footer-legal{gap:0 14px}
+  .site-footer-legal a{display:inline-block;padding:10px 0;font-size:12px;line-height:1.6}
+  .site-footer-copy{font-size:11px}
+}
 </style>
 <script type="application/ld+json">
 {
