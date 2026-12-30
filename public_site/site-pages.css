@@ -7343,3 +7343,62 @@ html:not(.js) .terms-idx-seo-fallback .terms-idx-seo-list a {
 }
 .q-static-main .q-stem + .q-try-hint { margin-top: 16px; }
 .q-static-main .q-try-hint + .q-mb-choices { margin-top: 0; }
+
+/* 問題ページ（実践演習・一問一答）の切替タブ：スマホでは固定せず1行に収める。
+   固定すると高さ約100pxの枠が問題文を隠していた（2026-12-30）。一覧ページ（.q-index-page）と同じ見た目。 */
+@media (max-width: 760px) {
+  .q-static-page .q-hub-links--tabs {
+    position: static;
+    margin: 0 0 12px;
+    padding: 3px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .q-static-page .q-hub-tabs-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .q-static-page .q-hub-tab { min-width: 0; }
+  .q-static-page .q-hub-tab-label {
+    min-height: 34px;
+    padding: 5px 4px;
+    font-size: var(--fs-caption);
+    line-height: 1.25;
+    border-radius: 8px;
+    border: 1px solid transparent;
+  }
+  .q-static-page .q-hub-tab.is-current .q-hub-tab-label {
+    background: var(--bg);
+    border-color: var(--border);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+}
+
+/* 過去問・実践演習・一問一答の一覧（2026-12-30）
+   分野ごとの表では、見出しが分野名なので「分野」列を出さない。最初の10問だけ見せ、残りはボタンで開く（site-q-index.js）。 */
+.q-index-year-block .q-year-table th:nth-child(2),
+.q-index-year-block .q-year-table td.q-year-table-cat {
+  display: none;
+}
+.q-year-table-row.is-over-limit { display: none; }
+.q-index-more {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-top: 1px solid var(--table-border, var(--border));
+  background: var(--bg);
+  color: var(--green);
+  font: inherit;
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  cursor: pointer;
+}
+.q-index-more:hover { background: #f3f9f5; }
+.q-index-more[hidden] { display: none; }

@@ -51,7 +51,7 @@ from tools.seo_editorial_chrome import (  # noqa: E402
 ARTICLES_CSV = ROOT / "data" / "guide_articles.csv"
 ARTICLES_DIR = ROOT / "articles"
 GEN_MARKER = ".generated-by-exam-site"
-GUIDE_PAGES_CSS_VER = "20260527-guide"
+GUIDE_PAGES_CSS_VER = "20261230-guide"
 
 # 記事カードのサムネイル / 記事ファーストビューに使うイメージ写真。
 # 値は (ファイル名, 幅, 高さ)。画像は /images/photos/ に配置。
@@ -591,10 +591,18 @@ def toc_html(
     if not items:
         return ""
     links = "".join(f'<li><a href="#{html.escape(anchor)}">{html.escape(label)}</a></li>' for anchor, label in items)
+    # スマホ（幅760px以下）では閉じた状態で始める。PC は開いたまま。JavaScript が無い環境も開いたまま。
     return (
         '<nav class="seo-toc" aria-labelledby="seo-toc-title">'
+        '<details class="seo-toc-acc" open>'
+        '<summary class="seo-toc-summary">'
         '<h2 id="seo-toc-title">目次</h2>'
-        f"<ol>{links}</ol></nav>"
+        f'<span class="seo-toc-count">{len(items)}項目</span>'
+        "</summary>"
+        f"<ol>{links}</ol></details></nav>"
+        "<script>(function(){var n=document.currentScript.previousElementSibling,"
+        "d=n&&n.querySelector('details');"
+        "if(d&&window.matchMedia&&window.matchMedia('(max-width: 760px)').matches)d.open=false;})();</script>"
     )
 
 
@@ -774,12 +782,27 @@ def quality_panel_html(article: dict[str, str]) -> str:
         rows.append(f'<tr><th>主な参照元</th><td><ul class="quality-source-list">{"".join(source_items)}</ul></td></tr>')
     if not rows:
         return ""
+    # 置き場所は目次の直後のまま（docs/seo-article-guidelines.md）。スマホ（幅760px以下）では閉じた状態で始め、
+    # 見出しの下に確認日と参照元の数だけを1行で出す。PC と JavaScript が無い環境は開いたまま（2026-12-30）。
+    brief_bits = []
+    if fact_checked_at:
+        brief_bits.append(f"事実確認日 {fact_checked_at}")
+    if sources:
+        brief_bits.append(f"参照元 {len(sources)}件")
+    brief = f'<span class="seo-quality-brief">{html.escape("・".join(brief_bits))}</span>' if brief_bits else ""
     return (
         '<section class="seo-quality-panel" aria-labelledby="quality-panel-title">'
+        '<details class="seo-quality-acc" open>'
+        '<summary class="seo-quality-summary">'
         '<h2 id="quality-panel-title">この記事の信頼性について</h2>'
+        f"{brief}"
+        "</summary>"
         '<table class="seo-info-table"><tbody>'
         + "".join(rows)
-        + "</tbody></table></section>"
+        + "</tbody></table></details></section>"
+        "<script>(function(){var n=document.currentScript.previousElementSibling,"
+        "d=n&&n.querySelector('details');"
+        "if(d&&window.matchMedia&&window.matchMedia('(max-width: 760px)').matches)d.open=false;})();</script>"
     )
 
 
