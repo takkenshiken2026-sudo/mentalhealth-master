@@ -708,10 +708,10 @@ def inject_index_exam_countdown(text: str) -> str:
     site-config.json の examCountdown がある種だけ（tools/exam_countdown.py）。副種ビルドは
     II種の index.html を流用するため、設定の無い種では既存の差し込みを除去する。
     """
-    from tools.exam_countdown import countdown_html, schedule_article_rel
+    from tools.exam_countdown import countdown_html
 
     text = _EXAM_COUNTDOWN_RE.sub("", text)
-    block = countdown_html(schedule_article_rel())
+    block = countdown_html()
     anchor = _top_head_anchor(text)
     if not block or not anchor:
         return text

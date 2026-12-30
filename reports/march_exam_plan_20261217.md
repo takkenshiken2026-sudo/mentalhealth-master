@@ -102,3 +102,8 @@
 - 例題は当サイトの過去問データから選び、about.html と同じく「本試験の過去問の一部と、出題形式・出題範囲を再現した問題で構成」と書いた。個々の例題を公式の過去問とは書いていない
 - 既存記事からの導線：II種 exam-format-overview・exam-scope-overview・exam-overview、III種 exam-overview・pass-score・past-questions-by-field
 - 次の候補：直前1週間の暗記まとめ（II種・III種）、本番形式テストの入口ページ（C-5）
+
+## 9. 変更記録（2026-12-30）：残り日数の行のリンクを削除
+
+- ユーザーの指示で、トップと過去問一覧（II種・III種）の残り日数の行から「日程・申込 →」（申込期間中は「申込〜2/4 →」など）のリンクを削除した。行は「第42回試験（3月21日）まで あと◯日」の文字だけになる
+- あわせて、リンクの文言を切り替える処理（tools/exam_countdown.py の申込期間の読み取り）と、設定の linkText・applyFrom・applyTo を削除した（5-B-3 の実装を撤回）
