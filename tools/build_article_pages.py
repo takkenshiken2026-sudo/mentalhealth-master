@@ -51,7 +51,7 @@ from tools.seo_editorial_chrome import (  # noqa: E402
 ARTICLES_CSV = ROOT / "data" / "guide_articles.csv"
 ARTICLES_DIR = ROOT / "articles"
 GEN_MARKER = ".generated-by-exam-site"
-GUIDE_PAGES_CSS_VER = "20261230-guide"
+GUIDE_PAGES_CSS_VER = "20261230-guide-a11y"
 
 # 記事カードのサムネイル / 記事ファーストビューに使うイメージ写真。
 # 値は (ファイル名, 幅, 高さ)。画像は /images/photos/ に配置。
@@ -83,6 +83,8 @@ ARTICLE_IMAGES: dict[str, tuple[str, int, int]] = {
     "review-and-weak-points": ("hand-writing-blank-notebook.webp", 1600, 1066),
     "final-prep-and-exam-day": ("man-reading-book-study.webp", 1600, 1066),
     "exam-introduction": ("seminar-training-attendees.webp", 1600, 1067),
+    "sample-questions": ("pen-blank-notebook-desk.webp", 1600, 1067),
+    "after-pass": ("businessman-smiling-documents.webp", 1600, 1067),
 }
 # 画像ファイルごとの代替テキスト（装飾的だが内容説明として付与）。
 ARTICLE_IMAGE_ALT: dict[str, str] = {
@@ -108,6 +110,18 @@ ARTICLE_IMAGE_ALT: dict[str, str] = {
 }
 
 
+# 表示幅に合わせて読み込む縮小版（images/photos/w160・w400・w800。元の写真は幅1600px）。
+# 縮小版は tools/make_photo_variants.py で作る（2026-12-30）。
+ARTICLE_IMAGE_WIDTHS = (160, 400, 800)
+
+
+def article_image_srcset(name: str, widths: tuple[int, ...], *, with_original: bool = False) -> str:
+    parts = [f"{ARTICLE_IMAGE_DIR}w{w}/{name} {w}w" for w in widths]
+    if with_original:
+        parts.append(f"{ARTICLE_IMAGE_DIR}{name} 1600w")
+    return ", ".join(parts)
+
+
 def article_hero_figure_html(slug: str) -> str:
     """記事ファーストビュー用のヒーロー画像（タイトル直下）。"""
     info = ARTICLE_IMAGES.get(slug)
@@ -117,7 +131,9 @@ def article_hero_figure_html(slug: str) -> str:
     alt = ARTICLE_IMAGE_ALT.get(name, "")
     return (
         '<figure class="article-hero">'
-        f'<img class="article-hero-img" src="{ARTICLE_IMAGE_DIR}{name}" '
+        f'<img class="article-hero-img" src="{ARTICLE_IMAGE_DIR}w800/{name}" '
+        f'srcset="{article_image_srcset(name, (400, 800), with_original=True)}" '
+        'sizes="(max-width: 800px) calc(100vw - 40px), 770px" '
         f'alt="{html.escape(alt, quote=True)}" width="{w}" height="{h}" '
         'loading="eager" fetchpriority="high" decoding="async">'
         "</figure>"
@@ -132,7 +148,9 @@ def article_card_thumb_html(slug: str) -> str:
     name, w, h = info
     return (
         '<span class="article-index-card-thumb">'
-        f'<img src="{ARTICLE_IMAGE_DIR}{name}" '
+        f'<img src="{ARTICLE_IMAGE_DIR}w400/{name}" '
+        f'srcset="{article_image_srcset(name, (160, 400, 800))}" '
+        'sizes="(max-width: 760px) 64px, 300px" '
         f'alt="" width="{w}" height="{h}" loading="lazy" decoding="async">'
         "</span>"
     )

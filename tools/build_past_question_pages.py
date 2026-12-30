@@ -193,7 +193,7 @@ def page_meta_description(page: dict) -> str:
     )
 
 
-Q_INDEX_CSS_VER = "20261231-q-try"
+Q_INDEX_CSS_VER = "20261230-a11y"
 
 
 

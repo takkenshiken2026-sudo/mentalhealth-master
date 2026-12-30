@@ -53,7 +53,7 @@ PAGE_SLUG = "kaitou-sokuhou"
 OUTPUT_DIR = ROOT / PAGE_SLUG
 ROUNDS_CSV = ROOT / "data" / "sokuhou_rounds.csv"
 ANSWERS_CSV = ROOT / "data" / "sokuhou_answers.csv"
-SOKUHOU_CSS_VER = "20261031-sokuhou"
+SOKUHOU_CSS_VER = "20261230-sokuhou-a11y"
 
 AUTHOR_NAME = "編集部"
 AUTHOR_PROFILE = (

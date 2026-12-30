@@ -7426,3 +7426,13 @@ html:not(.js) .terms-idx-seo-fallback .terms-idx-seo-list a {
 }
 .q-index-page .article-index-picks { margin-top: 28px; scroll-margin-top: 72px; }
 #article-index-picks-heading { scroll-margin-top: 72px; }
+
+/* 読みやすさ・押しやすさの下限（2026-12-30）：文字は11px以上、下部のリンクは高さ40px前後 */
+.topnav-logo-sub,.site-shell-header .topnav-logo-sub{font-size:11px;max-width:min(240px,62vw)}
+.score-paid-mock-strip-tag,.score-paid-mock-strip-badge,.q-index-paid-tag{font-size:11px}
+.site-footer-copy{font-size:11px}
+@media (max-width:760px){
+  .site-footer-legal{gap:0 14px}
+  .site-footer-legal a{display:inline-block;padding:10px 0;font-size:12px;line-height:1.6}
+  .site-footer-copy{font-size:11px}
+}
