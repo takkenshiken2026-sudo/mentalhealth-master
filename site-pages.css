@@ -7402,3 +7402,27 @@ html:not(.js) .terms-idx-seo-fallback .terms-idx-seo-list a {
 }
 .q-index-more:hover { background: #f3f9f5; }
 .q-index-more[hidden] { display: none; }
+
+/* 過去問一覧の上部：有料教材は1行の案内だけ（枠は一覧の下。tools/build_past_question_pages.py） */
+.q-index-paid-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0 12px;
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+}
+.q-index-paid-line a { color: var(--text2); text-decoration: underline; text-underline-offset: 2px; }
+.q-index-paid-tag {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #c0392b;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+.q-index-page .article-index-picks { margin-top: 28px; scroll-margin-top: 72px; }
+#article-index-picks-heading { scroll-margin-top: 72px; }
