@@ -40,6 +40,8 @@ def _mask_commas_inside_parens(text: str) -> str:
 
 def _comma_list_items(chunk: str) -> list[str]:
     masked = _mask_commas_inside_parens(chunk)
+    # 「5,280円」のような桁区切りのカンマでは分けない（以前は「5」と「280円」の2項目に割れていた）
+    masked = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "\u0001", masked)
     items = [
         item.strip().replace("\u0000", "、").replace("\u0001", ",")
         for item in re.split(r"[、,]", masked)
