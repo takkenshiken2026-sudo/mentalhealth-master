@@ -88,6 +88,7 @@ ARTICLE_IMAGES: dict[str, tuple[str, int, int]] = {
     "return-to-work": ("colleague-support-shoulder-outdoor.webp", 1600, 1066),
     "general-adaptation-syndrome": ("businessman-mask-stress.webp", 1600, 1200),
     "active-listening": ("manager-supporting-employee.webp", 1600, 939),
+    "essay-strategy": ("hand-writing-blank-notebook.webp", 1600, 1066),
 }
 # 画像ファイルごとの代替テキスト（装飾的だが内容説明として付与）。
 ARTICLE_IMAGE_ALT: dict[str, str] = {
