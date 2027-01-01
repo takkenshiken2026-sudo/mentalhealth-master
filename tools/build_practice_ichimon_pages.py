@@ -179,8 +179,12 @@ def load_practice_rows() -> list[dict]:
     return list(csv.DictReader(PRACTICE_CSV.read_text(encoding="utf-8-sig").splitlines()))
 
 
-def practice_mostly_in_past(practice_rows: list[dict], threshold: float = 0.9) -> bool:
-    """実践演習の問題文の threshold 以上が過去問 CSV にもあるか（一覧の重複判定）。"""
+def practice_mostly_in_past(practice_rows: list[dict], threshold: float = 0.5) -> bool:
+    """実践演習の問題文の threshold 以上が過去問 CSV にもあるか（一覧の重複判定）。
+
+    2027-01-01: 0.9 → 0.5。I種に別問題を12問足して重複が 96/108（約89%）になり、
+    一覧が検索対象に戻ってしまったため。半分以上が過去問と同じ一覧は重複として扱う。
+    """
     past_csv = ROOT / "data" / "past_questions.csv"
     if not practice_rows or not past_csv.is_file():
         return False
