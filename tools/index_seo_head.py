@@ -56,6 +56,33 @@ def _past_question_count() -> int:
     return _data_rows("past_questions.csv")
 
 
+def _home_counts_label() -> str | None:
+    """site-config の homeTitleCounts があれば、トップの題名・説明文に出す問題数の並び（例「一問一答108問・論述対策8題」）。
+
+    I種は実践演習の大半が過去問一覧と同じ問題のため、実践演習の数を出さない（2027-01-01）。
+    """
+    from tools.site_config import CONFIG
+
+    keys = CONFIG.get("homeTitleCounts")
+    if not isinstance(keys, list) or not keys:
+        return None
+    labels = {
+        "practice": ("実践演習", "practice_questions.csv", "問"),
+        "ichimon": ("一問一答", "ichimon_questions.csv", "問"),
+        "past": ("過去問", "past_questions.csv", "問"),
+        "essays": ("論述対策", "essays.csv", "題"),
+    }
+    parts = []
+    for k in keys:
+        if k not in labels:
+            continue
+        name, file, unit = labels[k]
+        n = _data_rows(file)
+        if n:
+            parts.append(f"{name}{n:,}{unit}")
+    return "・".join(parts) or None
+
+
 def index_home_title() -> str:
     """トップ（SPA）の <title>。
 
@@ -63,6 +90,9 @@ def index_home_title() -> str:
     （実践演習・一問一答）」を受け持つ。「過去問」の検索は過去問一覧に集める。
     （旧: 「{サイト名}｜{試験名} 過去問・一問一答で合格を目指す無料学習サイト」）
     """
+    custom = _home_counts_label()
+    if custom:
+        return f"{exam_name()}の無料問題集【{custom}】｜{brand_name()}"
     np_ = _data_rows("practice_questions.csv")
     ni = _data_rows("ichimon_questions.csv")
     if np_ and ni:
@@ -98,7 +128,12 @@ def index_description() -> str:
     np_ = _data_rows("practice_questions.csv")
     ni = _data_rows("ichimon_questions.csv")
     n = _past_question_count()
-    head = f"{exam_name()}の実践演習{np_:,}問・一問一答{ni:,}問を全問解説付きでWeb無料公開。"
+    custom = _home_counts_label()
+    head = (
+        f"{exam_name()}の{custom.replace('・', 'と')}を解説付きでWeb無料公開。"
+        if custom
+        else f"{exam_name()}の実践演習{np_:,}問・一問一答{ni:,}問を全問解説付きでWeb無料公開。"
+    )
     tail = f"過去問{n:,}問も分野別に解けます。" if n else ""
     return head + tail + "スマホ・PCのブラウザですぐ学習できます。"
 
@@ -110,7 +145,12 @@ def index_description_long() -> str:
     np_ = _data_rows("practice_questions.csv")
     ni = _data_rows("ichimon_questions.csv")
     n = _past_question_count()
-    head = f"{exam_name()}の実践演習{np_:,}問・一問一答{ni:,}問を全問解説付きでWeb無料公開。"
+    custom = _home_counts_label()
+    head = (
+        f"{exam_name()}の{custom.replace('・', 'と')}を解説付きでWeb無料公開。"
+        if custom
+        else f"{exam_name()}の実践演習{np_:,}問・一問一答{ni:,}問を全問解説付きでWeb無料公開。"
+    )
     tail = f"過去問{n:,}問も分野別に解けます。" if n else ""
     return head + tail + f"科目別（{subjects}）に絞ってスマホ・PCのブラウザですぐ学習できます。"
 
