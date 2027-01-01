@@ -237,7 +237,32 @@ class InternalLinkValidator:
                     f"リンク切れ（未コミット）: href={href!r} → {rel.as_posix()} が git にありません",
                 )
                 return
+        if self.is_redirect_stub(target) and not self.is_redirect_stub(page):
+            try:
+                rel = target.relative_to(ROOT).as_posix()
+            except ValueError:
+                rel = str(target)
+            self.error(
+                page,
+                f"転送ページへのリンク: href={href!r} → {rel} は別のページへ転送するだけのページです。"
+                "転送先へ直接リンクしてください",
+            )
+            return
         self.fragment_ok(target, fragment, page)
+
+    _stub_cache: dict[Path, bool] = {}
+
+    @classmethod
+    def is_redirect_stub(cls, path: Path) -> bool:
+        """meta refresh で別ページへ移すだけの HTML（廃止記事・廃止用語の転送スタブ）か。"""
+        key = path.resolve()
+        if key not in cls._stub_cache:
+            try:
+                head = key.read_text(encoding="utf-8", errors="ignore")[:4000]
+            except OSError:
+                head = ""
+            cls._stub_cache[key] = 'http-equiv="refresh"' in head
+        return cls._stub_cache[key]
 
     def validate_page(self, page: Path) -> None:
         text = page.read_text(encoding="utf-8")
