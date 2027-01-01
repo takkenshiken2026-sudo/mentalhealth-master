@@ -85,6 +85,9 @@ ARTICLE_IMAGES: dict[str, tuple[str, int, int]] = {
     "exam-introduction": ("seminar-training-attendees.webp", 1600, 1067),
     "sample-questions": ("pen-blank-notebook-desk.webp", 1600, 1067),
     "after-pass": ("businessman-smiling-documents.webp", 1600, 1067),
+    "return-to-work": ("colleague-support-shoulder-outdoor.webp", 1600, 1066),
+    "general-adaptation-syndrome": ("businessman-mask-stress.webp", 1600, 1200),
+    "active-listening": ("manager-supporting-employee.webp", 1600, 939),
 }
 # 画像ファイルごとの代替テキスト（装飾的だが内容説明として付与）。
 ARTICLE_IMAGE_ALT: dict[str, str] = {
@@ -107,6 +110,7 @@ ARTICLE_IMAGE_ALT: dict[str, str] = {
     "coworkers-discussion-office.webp": "オフィスで打ち合わせをするビジネスパーソン",
     "colleague-support-shoulder-outdoor.webp": "同僚を励ますビジネスパーソン",
     "manager-supporting-employee.webp": "部下をサポートする上司",
+    "businessman-mask-stress.webp": "ストレスを感じて疲れた様子の会社員",
 }
 
 
