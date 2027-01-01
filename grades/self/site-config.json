@@ -56,11 +56,12 @@
     ]
   },
   "examCountdown": {
-    "_note": "トップと過去問一覧に「第◯回試験（日付）まで あと◯日」の1行を出す（tools/exam_countdown.py）。残り日数は閲覧時に日本時間で計算。exams を省くと data/exam_schedule_mhm.csv の試験日を使う。ビルド日より前の試験日は出さず、閲覧日に試験日が残っていなければ行ごと隠す。enabled を false にするか、この項目を消すと非表示。",
+    "_note": "トップと過去問一覧に「第◯回試験（日付）まで あと◯日」の1行を出す（tools/exam_countdown.py）。残り日数は閲覧時に日本時間で計算。exams を省くと data/exam_schedule_mhm.csv の試験日を使う。ビルド日より前の試験日は出さず、閲覧日に試験日が残っていなければ行ごと隠す。enabled を false にするか、この項目を消すと非表示。 application を書くと、その下に申込期間の1行を出す（受付前は期間、受付中は締め切り日、締め切り後は非表示）。",
     "enabled": true,
     "exams": [
       {"label": "第42回", "date": "2027-03-21"}
-    ]
+    ],
+    "application": {"label": "第42回", "from": "2027-01-22", "to": "2027-02-04"}
   },
   "topNoticeLines": [
   ],

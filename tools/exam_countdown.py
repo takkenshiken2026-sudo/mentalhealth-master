@@ -10,6 +10,10 @@
   2. 1 が無ければ data/exam_schedule_mhm.csv の round_label・exam_date_iso
 examCountdown が無い種（I種など）や、ビルド日以降の試験日が無い場合は何も出さない。
 行には文字だけを出し、リンクは付けない（2026-12-30 に「日程・申込」リンクを削除）。
+
+examCountdown.application（{"label": "第42回", "from": "YYYY-MM-DD", "to": "YYYY-MM-DD"}）があれば、
+残り日数の下に申込期間の1行を出す（2027-01-01 追加）。閲覧日が受付前なら期間、受付中なら締め切り日と
+定員による早期締め切りの注意を出し、締め切り日を過ぎたら行ごと隠す。こちらもリンクは付けない。
 """
 
 from __future__ import annotations
@@ -116,4 +120,46 @@ def countdown_html(*, margin: str = "8px 0 0") -> str:
         f'style="margin:{margin};font-size:.85rem;line-height:1.6;color:var(--text2)">'
         f'<span class="exam-countdown-text">{html.escape(static_text)}</span></p>'
         + _SCRIPT
+        + application_html()
+    )
+
+
+# 申込期間の1行。閲覧日（日本時間）で「受付前／受付中」を切り替え、締め切り後は隠す。
+_APPLY_SCRIPT = (
+    "<script>(function(){var el=document.currentScript.previousElementSibling;"
+    "if(!el||!el.getAttribute('data-exam-apply'))return;"
+    "try{var a=JSON.parse(el.getAttribute('data-exam-apply'));"
+    "var n=new Date(Date.now()+9*36e5),t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate());"
+    "function u(s){var p=s.split('-');return Date.UTC(+p[0],p[1]-1,+p[2]);}"
+    "if(t>u(a.to)){el.hidden=true;return;}"
+    "if(t>=u(a.from)){el.textContent=a.l+'の申込受付中：'+a.tj+'まで（定員に達すると期間中でも締め切り）';}"
+    "}catch(_e){}})();</script>"
+)
+
+
+def application_html(*, margin: str = "2px 0 0") -> str:
+    """申込期間の1行（<p>＋直後の <script>）。設定が無いか、ビルド日が締め切り後なら空文字。"""
+    cfg = _config()
+    raw = (cfg or {}).get("application")
+    if not isinstance(raw, dict):
+        return ""
+    label = str(raw.get("label") or "").strip()
+    d_from = str(raw.get("from") or "").strip()
+    d_to = str(raw.get("to") or "").strip()
+    try:
+        f, e = date.fromisoformat(d_from), date.fromisoformat(d_to)
+    except ValueError:
+        raise ValueError(f"examCountdown.application の日付が YYYY-MM-DD ではありません: {raw!r}") from None
+    if date.today() > e:
+        return ""
+    fj = f"{f.month}月{f.day}日（{WEEKDAYS_JA[f.weekday()]}）"
+    tj = f"{e.month}月{e.day}日（{WEEKDAYS_JA[e.weekday()]}）"
+    data = {"l": label, "from": d_from, "to": d_to, "tj": tj}
+    attr = html.escape(json.dumps(data, ensure_ascii=False, separators=(",", ":")), quote=True)
+    static_text = f"{label}の申込受付：{fj}〜{tj}"
+    return (
+        f'<p class="exam-apply-notice" data-exam-apply="{attr}" '
+        f'style="margin:{margin};font-size:.85rem;line-height:1.6;color:var(--text2)">'
+        f"{html.escape(static_text)}</p>"
+        + _APPLY_SCRIPT
     )
